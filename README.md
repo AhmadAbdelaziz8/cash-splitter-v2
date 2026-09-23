@@ -12,7 +12,7 @@ Check out the live landing page for the project:
 
 The project is built with a modern, decoupled architecture:
 
-- **Mobile Application (`/my-app`):** A cross-platform mobile app built with React Native and Expo. It handles all the core functionality, including receipt scanning, item management, and expense calculation.
+- **Mobile Application (`/app`):** A cross-platform mobile app built with React Native and Expo. It handles all the core functionality, including receipt scanning, item management, and expense calculation.
 - **Landing Page (`/landing-page`):** A static marketing and download page built with vanilla HTML, CSS, and JavaScript. It is deployed separately on Netlify and provides project information and a link to download the APK.
 
 ## How It Works
@@ -36,9 +36,9 @@ The goal is to make splitting bills clear and simple for everyone involved.
 - **LLM for Receipt Scanning:**
   - The application uses Google's Gemini Pro model to parse receipt images.
 
-## Project Structure (Inside `my-app/`)
+## Project Structure (Inside `app/`)
 
-The `my-app/` directory contains the main source code for the application:
+The `app/` directory contains the main source code for the application:
 
 - `app/`: Contains the screen layouts and navigation, powered by Expo Router.
 - `assets/`: Stores static files like images and fonts.
@@ -64,7 +64,7 @@ The `my-app/` directory contains the main source code for the application:
 
     ```bash
     git clone <repository-url>
-    cd cash-splitter-v2/my-app
+    cd cash-splitter-v2/app
     ```
 
 3.  **Install Dependencies:**
@@ -94,7 +94,7 @@ If you are interested in contributing, please fork the repository and submit a p
 
 ## Available Scripts
 
-In the `my-app/` directory, you can run several scripts:
+In the `app/` directory, you can run several scripts:
 
 - `npm start` or `yarn start`: Starts the development server with Metro Bundler.
 - `npm run android` or `yarn android`: Builds the app and runs it on an Android emulator or connected device.
