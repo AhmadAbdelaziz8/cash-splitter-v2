@@ -38,20 +38,13 @@ The goal is to make splitting bills clear and simple for everyone involved.
 
 ## Project Structure (Inside `app/`)
 
-The `app/` directory contains the main source code for the application:
+Feature-based layout (same pattern as TJM Companion Expo apps):
 
-- `app/`: Contains the screen layouts and navigation, powered by Expo Router.
-- `assets/`: Stores static files like images and fonts.
-- `components/`: Holds reusable UI components (buttons, cards, etc.).
-  - `components/ui/`: Basic, generic UI building blocks.
-- `constants/`: For fixed values used throughout the app (e.g., color codes, API keys if not in .env).
-- `contexts/`: Manages global state using React Context API.
-- `hooks/`: Contains custom React Hooks for reusable logic.
-- `services/`: For modules that handle API calls or other external services.
-- `types/`: TypeScript type definitions and interfaces.
-- `utils/`: Utility functions used in various parts of the application.
-- `config/`: Configuration files for different parts of the application.
-- `scripts/`: Utility scripts for development or build processes.
+- `src/app/`: Thin Expo Router routes that compose feature screens
+- `src/features/`: Domain slices (`home`, `camera`, `preview`, `edit-items`, `share`) with `screens/`, `components/`, `hooks/`, and barrel `index.ts`
+- `src/components/`: Shared UI primitives
+- `src/lib/`: Cross-feature code (`receipt` context/service/types, `constants`, `utils`, theme hooks)
+- `assets/`: Images and static files
 
 ## Getting Started
 1.  **Prerequisites:**

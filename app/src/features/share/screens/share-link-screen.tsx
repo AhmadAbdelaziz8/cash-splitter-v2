@@ -1,0 +1,49 @@
+import React from "react";
+import { View, Share, Alert } from "react-native";
+import { useReceipt } from "@/lib/receipt";
+import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import SuccessState from "@/features/share/components/SuccessState";
+import ShareErrorState from "@/features/share/components/ShareErrorState";
+
+export function ShareLinkScreen() {
+  const { shareableLink, resetState } = useReceipt();
+  const insets = useSafeAreaInsets();
+
+  const handleShare = async () => {
+    if (!shareableLink) {
+      Alert.alert("Error", "No link generated to share.");
+      return;
+    }
+    try {
+      await Share.share({
+        message: `Here's the bill to split: ${shareableLink}`,
+        url: shareableLink, // For iOS, url is more prominent
+        title: "Split Bill", // For Android, title is shown
+      });
+    } catch (error) {
+      Alert.alert("Error", "Failed to share the link.");
+    }
+  };
+
+  const handleDone = () => {
+    resetState();
+    router.replace("/(tabs)");
+  };
+
+  return (
+    <View className="flex-1 px-5">
+      {!shareableLink ? (
+        <ShareErrorState onDone={handleDone} />
+      ) : (
+        <SuccessState
+          shareableLink={shareableLink}
+          onShare={handleShare}
+          onDone={handleDone}
+        />
+      )}
+    </View>
+  );
+}
+

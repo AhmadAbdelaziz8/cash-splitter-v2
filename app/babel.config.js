@@ -6,12 +6,13 @@ module.exports = function (api) {
       "nativewind/babel",
     ],
     plugins: [
-      "react-native-reanimated/plugin", // Required by expo-router
+      "react-native-reanimated/plugin",
       [
         "module-resolver",
         {
           alias: {
-            "@": "./",
+            "@": "./src",
+            "@/assets": "./assets",
           },
         },
       ],
