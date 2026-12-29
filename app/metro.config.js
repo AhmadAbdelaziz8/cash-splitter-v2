@@ -16,8 +16,8 @@ config.transformer.minifierConfig = {
   },
 };
 
-// Production optimizations for smaller bundle size
-config.transformer.enableBabelRCLookup = false;
+// Note: don't set enableBabelRCLookup = false; it makes Metro skip babel.config.js,
+// which drops the NativeWind JSX transform and every className style.
 config.transformer.enableBabelRuntime = false;
 
 // Disable source maps in production for smaller builds
