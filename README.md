@@ -73,8 +73,8 @@ Every merge to `main` deploys on its own. Each site only rebuilds when its folde
 
 | Part | Host | Setup (once) |
 | --- | --- | --- |
-| API (`api/`) | Vercel | Import the repo with the root as the project root. Add `GEMINI_API_KEY` in *Settings → Environment Variables*. Config: `vercel.json`, `.vercelignore`. |
-| Share page (`static-web/`) | Netlify | Link the repo, base directory `static-web`. Config: `static-web/netlify.toml`. |
+| API (`api/`) and share page (`static-web/`) | Vercel, one project | Import the repo with the root as the project root. Add `GEMINI_API_KEY` in *Settings → Environment Variables*. The page is at `/`, the API at `/api/parse-receipt`. Config: `vercel.json`, `.vercelignore`. |
+| Share page, old address | Netlify | Keeps links made by older app versions working. Base directory `static-web`. Config: `static-web/netlify.toml`, `static-web/_headers`. |
 | Landing page (`landing-page/`) | Netlify | Link the repo, base directory `landing-page`. Netlify rebuilds `tailwind.css`. Config: `landing-page/netlify.toml`. |
 
 **App:** preview and production builds use the `EXPO_PUBLIC_API_URL` set in `app/eas.json`. If the API moves, change it there. To build:
