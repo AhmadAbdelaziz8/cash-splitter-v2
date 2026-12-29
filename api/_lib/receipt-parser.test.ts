@@ -47,6 +47,23 @@ test("falls back to the item subtotal when total is missing", () => {
   assert.equal(result?.tax, undefined);
 });
 
+test("turns line totals into unit prices when only that matches the printed total", () => {
+  const items = [
+    { itemName: "Cappuccino", itemPrice: 9, quantity: 2 },
+    { itemName: "Club Sandwich", itemPrice: 8.5, quantity: 1 },
+    { itemName: "Caesar Salad", itemPrice: 7.25, quantity: 1 },
+    { itemName: "Water", itemPrice: 4.5, quantity: 3 },
+  ];
+  const result = normalizeReceipt({ items, total: 36.35, tax: "14%", service: 3 });
+  assert.deepEqual(result?.items.map((i) => i.itemPrice), [4.5, 8.5, 7.25, 1.5]);
+});
+
+test("keeps unit prices that already match, and prices no reading explains", () => {
+  const items = [{ itemName: "Tea", itemPrice: 2, quantity: 3 }];
+  assert.equal(normalizeReceipt({ items, total: 6 })?.items[0].itemPrice, 2);
+  assert.equal(normalizeReceipt({ items, total: 50 })?.items[0].itemPrice, 2);
+});
+
 test("rejects data without an items array", () => {
   assert.equal(normalizeReceipt({ total: 5 }), null);
   assert.equal(normalizeReceipt("nope"), null);

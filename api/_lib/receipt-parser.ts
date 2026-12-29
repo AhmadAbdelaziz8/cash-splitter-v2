@@ -75,7 +75,7 @@ const RECEIPT_SCHEMA = {
 
 const PROMPT = `Read this receipt and return its line items as JSON.
 
-Items: every distinct item with its unit price and quantity (quantity 1 if not shown).
+Items: every distinct item with its unit price and quantity (quantity 1 if not shown). A line such as "2 x Coffee 9.00" usually shows the line total, so the unit price is 4.50. Check that unit price x quantity over all items adds up to the subtotal.
 Tax: only if the receipt shows it. Return it as a percentage string ("14%"). If only an amount is shown, convert it: tax / subtotal x 100. If there is no tax, return null.
 Service: add up service charges, delivery fees, tips and gratuity into one fixed amount. If it is shown as a percentage, convert it to an amount. If there is none, return null.
 Total: the final total printed on the receipt.
@@ -93,6 +93,26 @@ function toNumber(value: unknown): number | undefined {
     if (Number.isFinite(n)) return n;
   }
   return undefined;
+}
+
+/**
+ * Models sometimes return the line total ("2 x Coffee 9.00") as the price of one unit. The printed
+ * total tells the two apart: when only the line-total reading adds up to it, split each line by its
+ * quantity. Otherwise the items are returned as they came.
+ */
+function toUnitPrices(
+  items: ParsedReceipt["items"],
+  total: number,
+  taxPercent: number,
+  service: number,
+): ParsedReceipt["items"] {
+  const addsUp = (subtotal: number) =>
+    Math.abs(subtotal * (1 + taxPercent / 100) + service - total) <= Math.max(0.05, total * 0.005);
+  const asUnits = items.reduce((sum, i) => sum + i.itemPrice * i.quantity, 0);
+  const asLines = items.reduce((sum, i) => sum + i.itemPrice, 0);
+  if (addsUp(asUnits) || !addsUp(asLines)) return items;
+  // Four decimals keep price x quantity exact to the cent for lines like 10.00 / 3.
+  return items.map((i) => ({ ...i, itemPrice: +(i.itemPrice / i.quantity).toFixed(4) }));
 }
 
 export function normalizeReceipt(raw: unknown): ParsedReceipt | null {
@@ -116,13 +136,14 @@ export function normalizeReceipt(raw: unknown): ParsedReceipt | null {
   const rawTotal = toNumber(data.total);
   const total = rawTotal !== undefined && rawTotal >= 0 ? rawTotal : subtotal;
 
-  const pct = typeof data.tax === "string" || typeof data.tax === "number" ? toNumber(data.tax) : undefined;
-  const tax = pct !== undefined && pct > 0 ? `${+Math.min(pct, MAX_TAX_PERCENT).toFixed(2)}%` : undefined;
+  const rawPct = typeof data.tax === "string" || typeof data.tax === "number" ? toNumber(data.tax) : undefined;
+  const pct = rawPct !== undefined && rawPct > 0 ? +Math.min(rawPct, MAX_TAX_PERCENT).toFixed(2) : 0;
+  const tax = pct > 0 ? `${pct}%` : undefined;
 
   const serviceNum = toNumber(data.service);
   const service = serviceNum && serviceNum > 0 ? serviceNum : undefined;
 
-  return { items, total, tax, service };
+  return { items: toUnitPrices(items, total, pct, service ?? 0), total, tax, service };
 }
 
 function parseJson(text: string): unknown {

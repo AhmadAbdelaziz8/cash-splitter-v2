@@ -140,5 +140,9 @@ dist
 # plan md file
 .md
 
-# Local Netlify folder
+# Local Netlify and Vercel folders
 .netlify
+.vercel
+
+.env*
+!.env.example
