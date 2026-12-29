@@ -77,7 +77,7 @@ Every merge to `main` deploys on its own. Each site only rebuilds when its folde
 | Share page (`static-web/`) | Netlify | Link the repo, base directory `static-web`. Config: `static-web/netlify.toml`. |
 | Landing page (`landing-page/`) | Netlify | Link the repo, base directory `landing-page`. Netlify rebuilds `tailwind.css`. Config: `landing-page/netlify.toml`. |
 
-**App:** set `EXPO_PUBLIC_API_URL` to the Vercel URL (for example `https://<project>.vercel.app`) in `app/.env` or as an EAS environment variable, then:
+**App:** preview and production builds use the `EXPO_PUBLIC_API_URL` set in `app/eas.json`. If the API moves, change it there. To build:
 
 ```bash
 cd app
