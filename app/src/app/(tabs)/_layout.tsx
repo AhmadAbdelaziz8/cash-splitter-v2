@@ -29,7 +29,7 @@ export default function TabLayout() {
             <IconSymbol
               size={28}
               name={focused ? "house.fill" : "house"}
-              color={color}
+              color={color as string}
             />
           ),
         }}

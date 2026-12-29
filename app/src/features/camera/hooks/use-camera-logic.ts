@@ -116,6 +116,58 @@ export function useCameraLogic(): UseCameraLogicResult {
     setFacing((current) => (current === "back" ? "front" : "back"));
   }, []);
 
+  const handleSelectFromGallery = useCallback(async () => {
+    if (isCapturingRef.current) {
+      if (__DEV__)
+        console.log("CAMERA_DEBUG: Gallery selection already in progress.");
+      return;
+    }
+
+    isCapturingRef.current = true;
+    setIsCapturing(true);
+
+    try {
+      const { status } =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (status !== "granted") {
+        Alert.alert(
+          "Permission Required",
+          "We need access to your photo library to select images.",
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Settings", onPress: () => Linking.openSettings() },
+          ]
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        quality: 0.8,
+        allowsEditing: false,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const persistentUri = await storeImageTemporarily(result.assets[0].uri);
+        console.log(
+          "CAMERA_DEBUG: Navigating to preview from gallery with URI:",
+          persistentUri
+        );
+        router.push({
+          pathname: "/preview",
+          params: { imageUri: persistentUri },
+        });
+      }
+    } catch (error) {
+      console.error("CAMERA_DEBUG: Error picking image:", error);
+      Alert.alert("Error", "Failed to access photo library");
+    } finally {
+      isCapturingRef.current = false;
+      setIsCapturing(false);
+    }
+  }, [storeImageTemporarily]);
+
   const handleCapturePhoto = useCallback(async () => {
     if (isCapturingRef.current) {
       if (__DEV__) console.log("CAMERA_DEBUG: Capture already in progress.");
@@ -184,58 +236,6 @@ export function useCameraLogic(): UseCameraLogicResult {
       setIsCapturing(false);
     }
   }, [isCameraReady, handleSelectFromGallery, storeImageTemporarily]);
-
-  const handleSelectFromGallery = useCallback(async () => {
-    if (isCapturingRef.current) {
-      if (__DEV__)
-        console.log("CAMERA_DEBUG: Gallery selection already in progress.");
-      return;
-    }
-
-    isCapturingRef.current = true;
-    setIsCapturing(true);
-
-    try {
-      const { status } =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-      if (status !== "granted") {
-        Alert.alert(
-          "Permission Required",
-          "We need access to your photo library to select images.",
-          [
-            { text: "Cancel", style: "cancel" },
-            { text: "Settings", onPress: () => Linking.openSettings() },
-          ]
-        );
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        quality: 0.8,
-        allowsEditing: false,
-      });
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        const persistentUri = await storeImageTemporarily(result.assets[0].uri);
-        console.log(
-          "CAMERA_DEBUG: Navigating to preview from gallery with URI:",
-          persistentUri
-        );
-        router.push({
-          pathname: "/preview",
-          params: { imageUri: persistentUri },
-        });
-      }
-    } catch (error) {
-      console.error("CAMERA_DEBUG: Error picking image:", error);
-      Alert.alert("Error", "Failed to access photo library");
-    } finally {
-      isCapturingRef.current = false;
-      setIsCapturing(false);
-    }
-  }, [storeImageTemporarily]);
 
   const handleCameraMountError = useCallback(
     (error: CameraMountError) => {
