@@ -351,6 +351,13 @@ h1 {
 }
 
 /* Quick Actions Styling */
+.intro-text {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+
 .quick-actions {
   display: flex;
   gap: 8px;

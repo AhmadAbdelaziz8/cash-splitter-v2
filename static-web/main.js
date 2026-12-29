@@ -82,7 +82,7 @@ function createReceiptTile(item, index) {
 
   const header = document.createElement("div");
   header.className = "receipt-header";
-  header.textContent = `${item.name} (Qty: ${item.quantity})`;
+  header.textContent = `${item.name} × ${item.quantity}`;
 
   const priceDisplay = document.createElement("div");
   priceDisplay.className = "receipt-price";
@@ -164,7 +164,7 @@ function displayReceiptItems(items) {
 
   if (!items || items.length === 0) {
     receiptItemsContainer.innerHTML =
-      '<p class="no-items-message">No items to display. Share a receipt from the app!</p>';
+      '<p class="no-items-message">No items here yet. Ask whoever paid to send the link again.</p>';
     return;
   }
 
@@ -266,7 +266,7 @@ function updateTotalDisplay(total, subtotal, tax, fixedServicePortion) {
       )}</span></p>`;
     }
     if (fixedServicePortion > 0) {
-      breakdownHtml += `<p class="summary-item">Service (Fixed Portion): <span class="amount">${formatAmount(
+      breakdownHtml += `<p class="summary-item">Service (your part): <span class="amount">${formatAmount(
         fixedServicePortion
       )}</span></p>`;
     }
@@ -309,16 +309,16 @@ function updateOverallSummary() {
   // Calculate service amount - always fixed amount
   if (receiptServiceCharge && typeof receiptServiceCharge === "number") {
     overallServiceAmount = receiptServiceCharge;
-    serviceDisplayText = `Service (Fixed Amount):`;
+    serviceDisplayText = `Service:`;
   }
 
   const overallGrandTotal =
     overallSubtotal + overallTaxAmount + overallServiceAmount;
 
   overallSummaryDiv.innerHTML = `
-    <h3 class="summary-title">🧾 Full Receipt Summary</h3>
+    <h3 class="summary-title">🧾 Whole bill</h3>
     <div class="summary-item-container">
-        <p class="summary-item">Items Subtotal: <span class="amount">${formatAmount(
+        <p class="summary-item">Subtotal: <span class="amount">${formatAmount(
           overallSubtotal
         )}</span></p>
         <p class="summary-item">${taxDisplayText} <span class="amount">${formatAmount(
@@ -328,7 +328,7 @@ function updateOverallSummary() {
     overallServiceAmount
   )}</span></p>
         <hr class="summary-divider">
-        <p class="summary-item total-grand">Grand Total: <span class="amount total-grand">${formatAmount(
+        <p class="summary-item total-grand">Total: <span class="amount total-grand">${formatAmount(
           overallGrandTotal
         )}</span></p>
     </div>
@@ -350,7 +350,7 @@ function parseURLParameters() {
       if (parsedDataObject && typeof parsedDataObject === "object") {
         if (Array.isArray(parsedDataObject.items)) {
           itemsFromUrl = parsedDataObject.items.map((item) => ({
-            name: item.name || "Unnamed Item",
+            name: item.name || "Item",
             price: parseFloat(item.price) || 0,
             quantity: parseInt(item.quantity, 10) || 1,
             id: item.id || `item-${Math.random().toString(36).substr(2, 9)}`,
@@ -379,7 +379,7 @@ function parseURLParameters() {
         const parsedItemsQuery = JSON.parse(decodeURIComponent(itemsParam));
         if (Array.isArray(parsedItemsQuery)) {
           itemsFromUrl = parsedItemsQuery.map((item) => ({
-            name: item.name || "Unnamed Item",
+            name: item.name || "Item",
             price: parseFloat(item.price) || 0,
             quantity: parseInt(item.quantity, 10) || 1,
             id: item.id || `item-${Math.random().toString(36).substr(2, 9)}`,

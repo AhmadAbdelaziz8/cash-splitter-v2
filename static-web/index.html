@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cash Splitter - Web</title>
+    <title>Your share | Cash Splitter</title>
     <link rel="icon" href="appIcon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <meta
       name="description"
-      content="Split your bills easily with friends using Cash Splitter"
+      content="See what you owe. Tick what you had and Cash Splitter does the math."
     />
-    <meta property="og:title" content="Cash Splitter - Split Your Bill" />
+    <meta property="og:title" content="Split the bill with Cash Splitter" />
     <meta
       property="og:description"
-      content="Calculate your share of the bill"
+      content="Tap what you had and see what you owe."
     />
     <meta property="og:type" content="website" />
   </head>
@@ -27,15 +27,16 @@
 
       <!-- Receipt Interaction Area -->
       <section class="receipt-section">
-        <h2>📄 Receipt Items</h2>
+        <h2>📄 What did you have?</h2>
+        <p class="intro-text">Tick your items. Shared something? Use − and + to set how many people split it.</p>
 
         <!-- Action Buttons -->
         <div class="quick-actions">
           <button type="button" class="action-btn" id="select-all-btn">
-            ✅ Select All
+            ✅ Select all
           </button>
           <button type="button" class="action-btn" id="clear-all-btn">
-            ❌ Clear All
+            ❌ Clear
           </button>
         </div>
 
@@ -45,7 +46,7 @@
           style="display: none"
         >
           <label for="number-of-people"
-            >Number of People (for fixed service):</label
+            >People splitting the service charge:</label
           >
           <input
             type="number"
