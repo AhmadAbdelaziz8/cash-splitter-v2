@@ -1,35 +1,45 @@
-import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
+import { AppText, Button, Card, IconTile } from "@/components/ui";
+import { useThemeColors } from "@/theme";
 
 interface ScanSectionProps {
   onScanPress: () => void;
 }
 
-export default function ScanSection({ onScanPress }: ScanSectionProps) {
+export function ScanSection({ onScanPress }: ScanSectionProps) {
   return (
-    <View className="mb-2">
-      <View className="items-center mb-10">
-        <View className="w-32 h-32 mb-8 rounded-full bg-sky-100 items-center justify-center border-4 border-sky-200 shadow-lg">
-          <Ionicons name="scan-outline" size={64} color="#0ea5e9" />
-        </View>
-        <Text className="text-2xl font-semibold text-slate-700 mb-3 text-center">
-          Got a receipt?
-        </Text>
-        <Text className="text-lg text-slate-500 mb-10 text-center max-w-md px-4">
-          Scan it and we’ll list every item for you. No sign-up needed.
-        </Text>
-        <TouchableOpacity
-          className="w-full max-w-xs py-5 px-10 rounded-full items-center justify-center bg-sky-500 active:bg-sky-600 shadow-xl"
-          onPress={onScanPress}
-        >
-          <View className="flex-row items-center">
-            <Ionicons name="camera-outline" size={24} color="white" />
-            <Text className="text-white text-lg font-bold ml-3">
-              Scan a receipt
-            </Text>
-          </View>
-        </TouchableOpacity>
+    <Card hero className="mt-8">
+      <ReceiptTile />
+      <AppText variant="title-lg" className="mt-5">
+        Got a receipt?
+      </AppText>
+      <AppText tone="muted" className="mt-2">
+        Scan it and we’ll list every item for you. No sign-up needed.
+      </AppText>
+      <Button
+        size="lg"
+        icon="camera-outline"
+        elevated
+        fullWidth
+        className="mt-6"
+        onPress={onScanPress}
+      >
+        Scan a receipt
+      </Button>
+    </Card>
+  );
+}
+
+/** The tilted receipt tile with a scan badge over its bottom-right corner. */
+function ReceiptTile() {
+  const colors = useThemeColors();
+
+  return (
+    <View className="self-start">
+      <IconTile icon="receipt-outline" tone="accent" size="lg" tilt />
+      <View className="absolute -bottom-1.5 -right-1.5 h-9 w-9 items-center justify-center rounded-full border-2 border-surface bg-primary">
+        <Ionicons name="scan" size={16} color={colors["primary-foreground"]} />
       </View>
     </View>
   );

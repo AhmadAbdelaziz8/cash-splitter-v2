@@ -1,40 +1,28 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useState, useEffect } from "react";
-import { View, Alert, TouchableOpacity } from "react-native";
+import { useState } from "react";
+import { Alert, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { parseImage } from "@/lib/utils/image-utils";
+import { StatusView } from "@/components/ui";
+import { ImagePreview } from "@/features/preview/components/ImagePreview";
+import { PreviewActions } from "@/features/preview/components/PreviewActions";
 import { useReceipt } from "@/lib/receipt";
-import { Ionicons } from "@expo/vector-icons";
-
-import ImagePreview from "@/features/preview/components/ImagePreview";
-import PreviewActions from "@/features/preview/components/PreviewActions";
-import ErrorState from "@/features/preview/components/ErrorState";
 import { deleteImageFile } from "@/lib/utils/file-utils";
+import { parseImage } from "@/lib/utils/image-utils";
 
 export function PreviewScreen() {
   const { imageUri } = useLocalSearchParams<{ imageUri?: string }>();
   const [isProcessing, setIsProcessing] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const { setImageUri: setContextImageUri, setImageBase64 } = useReceipt();
-  const insets = useSafeAreaInsets();
-
-  // Debug logging
-  useEffect(() => {
-    console.log("PREVIEW_DEBUG: Screen mounted with imageUri:", imageUri);
-  }, [imageUri]);
+  const { setImageBase64 } = useReceipt();
+  const { top } = useSafeAreaInsets();
 
   const handleRetake = async () => {
-    console.log("PREVIEW_DEBUG: Retake button pressed, isProcessing:", isProcessing);
-    if (isProcessing) {
-      console.log("PREVIEW_DEBUG: Still processing, ignoring retake");
-      return;
-    }
+    if (isProcessing) return;
 
     if (imageUri) {
       await deleteImageFile(imageUri);
     }
-    
-    console.log("PREVIEW_DEBUG: Navigating back to camera");
+
     if (router.canGoBack()) {
       router.back();
     } else {
@@ -47,21 +35,13 @@ export function PreviewScreen() {
       Alert.alert("No photo", "Please take the photo again.");
       return;
     }
-    if (isProcessing) {
-      console.log("PREVIEW_DEBUG: Already processing, ignoring proceed");
-      return;
-    }
+    if (isProcessing) return;
 
-    console.log("PREVIEW_DEBUG: Starting image processing");
     setIsProcessing(true);
     try {
-      setContextImageUri(imageUri);
-      const base64Image = await parseImage(imageUri);
-      setImageBase64(base64Image);
-      console.log("PREVIEW_DEBUG: Image processed successfully, navigating to edit screen");
+      setImageBase64(await parseImage(imageUri));
       router.push("/edit-items");
     } catch (error) {
-      console.error("PREVIEW_DEBUG: Error processing image:", error);
       Alert.alert(
         "Couldn't use this photo",
         error instanceof Error ? error.message : "Please try another photo."
@@ -71,59 +51,32 @@ export function PreviewScreen() {
   };
 
   if (!imageUri) {
-    console.log("PREVIEW_DEBUG: No imageUri provided");
-    return <ErrorState onRetake={handleRetake} />;
+    return (
+      <View className="flex-1 bg-background px-6">
+        <StatusView
+          tone="danger"
+          icon="alert-circle-outline"
+          title="No photo yet"
+          message="We didn’t get the photo. Please try again."
+          actions={[{ label: "Take photo", icon: "camera-outline", onPress: handleRetake }]}
+        />
+      </View>
+    );
   }
 
   return (
-    <View
-      className="flex-1 bg-slate-50"
-    >
-      {/* Header */}
-      <View
-        className="bg-white border-b border-slate-200"
-      >
-        <View className="px-4 py-3">
-          <TouchableOpacity
-            onPress={handleRetake}
-            disabled={isProcessing}
-            className="p-2 rounded-lg bg-slate-100 self-start"
-          >
-            <Ionicons
-              name="arrow-back"
-              size={24}
-              color={isProcessing ? "#cbd5e1" : "#64748b"}
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Image Preview */}
-      <View className="flex-1 px-2">
-        <ImagePreview
-          imageUri={imageUri}
-          onImageLoad={() => {
-            console.log("PREVIEW_DEBUG: Image loaded successfully");
-            setImageLoaded(true);
-          }}
-          onImageError={(error) => {
-            console.error("PREVIEW_DEBUG: Image load error:", error);
-            setImageLoaded(false);
-          }}
-        />
-      </View>
-
-      {/* Actions Footer */}
-      <View
-        className="bg-white border-t border-slate-200 my-2"
-      >
-        <PreviewActions
-          onRetake={handleRetake}
-          onProceed={handleProceed}
-          isProcessing={isProcessing}
-          hasImage={!!imageUri && imageLoaded}
-        />
-      </View>
+    <View style={{ paddingTop: top }} className="flex-1 bg-background">
+      <ImagePreview
+        imageUri={imageUri}
+        onImageLoad={() => setImageLoaded(true)}
+        onImageError={() => setImageLoaded(false)}
+      />
+      <PreviewActions
+        onRetake={handleRetake}
+        onProceed={handleProceed}
+        isProcessing={isProcessing}
+        hasImage={imageLoaded}
+      />
     </View>
   );
 }

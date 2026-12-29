@@ -1,66 +1,64 @@
-import React, { useState } from "react";
-import { View, Image, Text, ActivityIndicator } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
+import { ActivityIndicator, Image, View } from "react-native";
+import { AppText, IconTile } from "@/components/ui";
+import { useThemeColors } from "@/theme";
+
+type LoadState = "loading" | "loaded" | "failed";
 
 interface ImagePreviewProps {
   imageUri: string;
   onImageLoad?: () => void;
-  onImageError?: (error: any) => void;
+  onImageError?: () => void;
 }
 
-export default function ImagePreview({
-  imageUri,
-  onImageLoad,
-  onImageError,
-}: ImagePreviewProps) {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+/** The receipt photo in a bordered frame, with loading and failed states. */
+export function ImagePreview({ imageUri, onImageLoad, onImageError }: ImagePreviewProps) {
+  const colors = useThemeColors();
+  const [loadState, setLoadState] = useState<LoadState>("loading");
 
-  const handleImageLoad = () => {
-    console.log("ImagePreview: Image loaded successfully");
-    setLoading(false);
-    setError(false);
+  const handleLoad = () => {
+    setLoadState("loaded");
     onImageLoad?.();
   };
 
-  const handleImageError = (err: any) => {
-    console.error("ImagePreview: Image load error:", err);
-    setLoading(false);
-    setError(true);
-    onImageError?.(err);
+  const handleError = () => {
+    setLoadState("failed");
+    onImageError?.();
   };
 
   return (
-    <View className="flex-1 justify-center items-center bg-white rounded-xl shadow-sm">
-      {loading && (
-        <View className="absolute inset-0 justify-center items-center bg-gray-100 rounded-xl">
-          <ActivityIndicator size="large" color="#3b82f6" />
-          <Text className="mt-2 text-gray-600">Loading image...</Text>
-        </View>
-      )}
-
-      {error && (
-        <View className="absolute inset-0 justify-center items-center bg-gray-100 rounded-xl">
-          <Ionicons name="image-outline" size={64} color="#9ca3af" />
-          <Text className="mt-2 text-gray-600 text-center">
-            Couldn’t show this photo
-          </Text>
-          <Text className="mt-1 text-gray-500 text-sm text-center px-4">
-            Try taking another one
-          </Text>
-        </View>
-      )}
-
+    <View className="m-5 flex-1 overflow-hidden rounded-lg border border-border bg-surface-muted">
       <Image
         source={{ uri: imageUri }}
-        className="w-full h-full rounded-xl"
+        className="h-full w-full"
         resizeMode="contain"
-        accessible={true}
+        accessible
         accessibilityLabel="Your receipt photo"
-        onLoad={handleImageLoad}
-        onError={handleImageError}
-        style={{ opacity: loading || error ? 0 : 1 }}
+        onLoad={handleLoad}
+        onError={handleError}
+        style={{ opacity: loadState === "loaded" ? 1 : 0 }}
       />
+
+      {loadState === "loading" && (
+        <View className="absolute inset-0 items-center justify-center gap-3">
+          <ActivityIndicator size="large" color={colors.primary} />
+          <AppText variant="caption" tone="muted">
+            Loading image...
+          </AppText>
+        </View>
+      )}
+
+      {loadState === "failed" && (
+        <View className="absolute inset-0 items-center justify-center px-6">
+          <IconTile icon="image-outline" tone="neutral" />
+          <AppText variant="caption" tone="muted" className="mt-3 text-center">
+            Couldn’t show this photo
+          </AppText>
+          <AppText variant="caption" tone="subtle" className="mt-1 text-center">
+            Try taking another one
+          </AppText>
+        </View>
+      )}
     </View>
   );
 }

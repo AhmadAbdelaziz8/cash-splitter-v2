@@ -1,6 +1,6 @@
-import React from "react";
-import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button } from "@/components/ui";
 
 interface PreviewActionsProps {
   onRetake: () => void;
@@ -9,53 +9,41 @@ interface PreviewActionsProps {
   hasImage: boolean;
 }
 
-export default function PreviewActions({
+export function PreviewActions({
   onRetake,
   onProceed,
   isProcessing,
   hasImage,
 }: PreviewActionsProps) {
-  return (
-    <View className="flex-row justify-around px-5 pt-4 border-t border-slate-200 bg-white">
-      <TouchableOpacity
-        className={`flex-1 flex-row items-center justify-center py-4 px-5 rounded-xl mx-1 bg-slate-200 ${
-          isProcessing ? "opacity-60" : ""
-        }`}
-        onPress={onRetake}
-        disabled={isProcessing}
-      >
-        <Ionicons
-          name="camera-reverse-outline"
-          size={20}
-          color="#475569"
-          className="mr-2"
-        />
-        <Text className="text-slate-700 text-base font-semibold">
-          Retake
-        </Text>
-      </TouchableOpacity>
+  const { bottom } = useSafeAreaInsets();
 
-      <TouchableOpacity
-        className={`flex-1 flex-row items-center justify-center py-4 px-5 rounded-xl mx-1 bg-blue-600 ${
-          !hasImage || isProcessing ? "opacity-60" : ""
-        }`}
-        onPress={onProceed}
-        disabled={!hasImage || isProcessing}
+  return (
+    <View
+      style={{ paddingBottom: bottom + 12 }}
+      className="flex-row gap-3 border-t border-border bg-surface px-5 pt-4"
+    >
+      <Button
+        variant="secondary"
+        size="lg"
+        icon="camera-reverse-outline"
+        disabled={isProcessing}
+        className="flex-1"
+        onPress={onRetake}
       >
-        {isProcessing ? (
-          <ActivityIndicator color="#ffffff" size="small" className="mr-2" />
-        ) : (
-          <Ionicons
-            name="checkmark-circle-outline"
-            size={20}
-            color="white"
-            className="mr-2"
-          />
-        )}
-        <Text className="text-white text-base font-semibold">
-          {isProcessing ? "Preparing…" : "Use this photo"}
-        </Text>
-      </TouchableOpacity>
+        Retake
+      </Button>
+      <Button
+        size="lg"
+        icon="checkmark"
+        elevated
+        loading={isProcessing}
+        loadingText="Preparing…"
+        disabled={!hasImage}
+        className="flex-[1.4]"
+        onPress={onProceed}
+      >
+        Use this photo
+      </Button>
     </View>
   );
 }

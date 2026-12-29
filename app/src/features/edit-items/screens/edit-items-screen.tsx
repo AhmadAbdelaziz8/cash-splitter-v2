@@ -1,28 +1,20 @@
-import React, { useState, useMemo, useEffect } from "react";
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  Alert,
-  ActivityIndicator,
-} from "react-native";
-import { useReceipt } from "@/lib/receipt";
 import { router } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import { ReceiptItem } from "@/lib/receipt/types";
-
-import ItemEditModal from "@/features/edit-items/components/ItemEditModal";
-import TaxEditModal from "@/features/edit-items/components/TaxEditModal";
-import ServiceEditModal from "@/features/edit-items/components/ServiceEditModal";
-import ReceiptListItem from "@/features/edit-items/components/ReceiptListItem";
-import ReceiptTotalsFooter from "@/features/edit-items/components/ReceiptTotalsFooter";
-import ProcessingErrorView from "@/features/edit-items/components/ProcessingErrorView";
+import { useEffect, useState } from "react";
+import { Alert, FlatList, View } from "react-native";
+import { Card, EmptyState, LoadingState, RowDivider } from "@/components/ui";
+import { EditItemsHeader } from "@/features/edit-items/components/EditItemsHeader";
+import { ItemEditModal } from "@/features/edit-items/components/ItemEditModal";
+import { ItemRow } from "@/features/edit-items/components/ItemRow";
+import { ProcessingErrorView } from "@/features/edit-items/components/ProcessingErrorView";
+import { ReceiptTotalsSheet } from "@/features/edit-items/components/ReceiptTotalsSheet";
+import { ServiceEditModal } from "@/features/edit-items/components/ServiceEditModal";
+import { TaxEditModal } from "@/features/edit-items/components/TaxEditModal";
+import { useReceipt, type ReceiptItem } from "@/lib/receipt";
 
 export function EditItemsScreen() {
   const {
     items,
+    itemsSubtotal,
     addItem,
     updateItem,
     deleteItem,
@@ -45,12 +37,9 @@ export function EditItemsScreen() {
   const [itemModalVisible, setItemModalVisible] = useState(false);
   const [taxModalVisible, setTaxModalVisible] = useState(false);
   const [serviceModalVisible, setServiceModalVisible] = useState(false);
-  const [currentItemForEdit, setCurrentItemForEdit] =
-    useState<ReceiptItem | null>(null);
+  const [currentItemForEdit, setCurrentItemForEdit] = useState<ReceiptItem | null>(null);
   const [initialLoadAttempted, setInitialLoadAttempted] = useState(false);
   const [isProcessingLocally, setIsProcessingLocally] = useState(true);
-
-  const { top, bottom } = useSafeAreaInsets();
 
   useEffect(() => {
     const processImageOnMount = async () => {
@@ -59,8 +48,8 @@ export function EditItemsScreen() {
         setInitialLoadAttempted(true);
         try {
           await processReceiptImage(imageBase64);
-        } catch (error) {
-          // Error is handled by processingError state from context
+        } catch {
+          // Shown through processingError from the receipt context.
         } finally {
           setIsProcessingLocally(false);
         }
@@ -90,7 +79,6 @@ export function EditItemsScreen() {
     } else {
       addItem(itemData);
     }
-    setItemModalVisible(false);
   };
 
   const handleDeleteItem = (id: string) => {
@@ -100,11 +88,7 @@ export function EditItemsScreen() {
     ]);
   };
 
-  const handleFinalize = () => {
-    if (items.length === 0) {
-      Alert.alert("No items yet", "Add at least one item first.");
-      return;
-    }
+  const handleGetLink = () => {
     generateShareableLink();
     router.push("/share-link");
   };
@@ -116,14 +100,11 @@ export function EditItemsScreen() {
       setIsProcessingLocally(true);
       processReceiptImage(imageBase64)
         .catch(() => {
-          /* error handled by context */
+          // Shown through processingError from the receipt context.
         })
         .finally(() => setIsProcessingLocally(false));
     } else {
-      Alert.alert(
-        "No photo",
-        "Take a photo of your receipt first."
-      );
+      Alert.alert("No photo", "Take a photo of your receipt first.");
       router.replace("/camera");
     }
   };
@@ -135,26 +116,15 @@ export function EditItemsScreen() {
 
   const handleAddManually = () => {
     setProcessingError(null);
-    // Open the add item modal
     openItemModalToAdd();
   };
-
-  const currentItemsSubtotal = useMemo(() => {
-    return items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  }, [items]);
 
   const isLoading = contextIsProcessing || isProcessingLocally;
 
   if (isLoading && !processingError) {
     return (
-      <View className="flex-1 bg-white items-center justify-center">
-        <ActivityIndicator size="large" color="#3b82f6" className="mb-4" />
-        <Text className="text-xl font-semibold text-slate-900 mb-2">
-          Reading your receipt…
-        </Text>
-        <Text className="text-base text-slate-600 text-center px-6">
-          This takes a few seconds.
-        </Text>
+      <View className="flex-1 justify-center">
+        <LoadingState title="Reading your receipt…" message="This takes a few seconds." />
       </View>
     );
   }
@@ -162,7 +132,6 @@ export function EditItemsScreen() {
   if (processingError) {
     return (
       <ProcessingErrorView
-        error={processingError}
         errorType={processingErrorType || undefined}
         onRetry={handleRetryProcess}
         onAddManually={handleAddManually}
@@ -172,114 +141,55 @@ export function EditItemsScreen() {
   }
 
   return (
-    <View className="flex-1 bg-slate-50">
-      {/* Header with Safe Area */}
-      <View
-        className="bg-white border-b border-slate-200"
-        style={{ paddingTop: top }}
-      >
-        <View className="px-4 py-4">
-          <View className="flex-row items-center justify-between">
-            <TouchableOpacity
-              onPress={() => router.back()}
-              className="p-2 rounded-lg bg-slate-100"
-            >
-              <Ionicons name="arrow-back" size={24} color="#64748b" />
-            </TouchableOpacity>
-            <View className="flex-1 mx-4">
-              <Text className="text-xl font-bold text-slate-900 text-center">
-                Check your items
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={openItemModalToAdd}
-              className="p-2 rounded-lg bg-blue-100"
-            >
-              <Ionicons name="add" size={24} color="#3b82f6" />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
+    <View className="w-full max-w-[560px] flex-1 self-center">
+      <EditItemsHeader itemCount={items.length} onAdd={openItemModalToAdd} />
 
-      {/* Items List */}
-      <View className="flex-1 px-4 py-2">
-        {items.length === 0 ? (
-          <View className="flex-1 items-center justify-center">
-            <Ionicons
-              name="receipt-outline"
-              size={64}
-              color="#94a3b8"
-              className="mb-4"
-            />
-            <Text className="text-xl font-semibold text-slate-600 mb-2">
-              No items yet
-            </Text>
-            <Text className="text-slate-500 text-center mb-6">
-              Add items by hand, or scan the receipt again.
-            </Text>
-            <TouchableOpacity
-              onPress={openItemModalToAdd}
-              className="bg-blue-600 px-6 py-3 rounded-xl"
-            >
-              <Text className="text-white font-semibold">Add an item</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
+      <View className="flex-1 px-5 pb-6">
+        <Card flush className="shrink">
           <FlatList
             data={items}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <ReceiptListItem
-                item={item}
-                onEdit={openItemModalToEdit}
-                onDelete={handleDeleteItem}
-              />
+              <ItemRow item={item} onEdit={openItemModalToEdit} onDelete={handleDeleteItem} />
             )}
+            ItemSeparatorComponent={RowDivider}
+            ListEmptyComponent={
+              <EmptyState
+                title="No items yet"
+                message="Add items by hand, or scan the receipt again."
+                actionLabel="Add an item"
+                onAction={openItemModalToAdd}
+              />
+            }
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 16 }}
           />
-        )}
+        </Card>
       </View>
 
-      {/* Footer */}
-      <View>
-        <ReceiptTotalsFooter
-          itemsSubtotal={currentItemsSubtotal}
-          tax={receiptTax}
-          serviceCharge={serviceChargeValue}
-          originalReceiptTotal={originalReceiptTotal}
-          grandTotal={receiptTotal}
-          onEditTax={() => setTaxModalVisible(true)}
-          onEditService={() => setServiceModalVisible(true)}
-        />
-        <View className="px-4 py-3 bg-white border-t border-slate-200">
-          <TouchableOpacity
-            onPress={handleFinalize}
-            className="bg-green-600 py-4 rounded-xl items-center"
-            disabled={items.length === 0}
-          >
-            <Text className="text-white font-bold text-lg">
-              Get share link
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      <ReceiptTotalsSheet
+        itemsSubtotal={itemsSubtotal}
+        tax={receiptTax}
+        serviceCharge={serviceChargeValue}
+        originalReceiptTotal={originalReceiptTotal}
+        grandTotal={receiptTotal}
+        onEditTax={() => setTaxModalVisible(true)}
+        onEditService={() => setServiceModalVisible(true)}
+        onGetLink={handleGetLink}
+        canGetLink={items.length > 0}
+      />
 
-      {/* Modals */}
       <ItemEditModal
         isVisible={itemModalVisible}
         onClose={() => setItemModalVisible(false)}
         onSave={handleSaveItem}
         item={currentItemForEdit}
       />
-
       <TaxEditModal
         isVisible={taxModalVisible}
         currentTax={receiptTax}
         onClose={() => setTaxModalVisible(false)}
         onSave={updateReceiptTax}
       />
-
       <ServiceEditModal
         isVisible={serviceModalVisible}
         currentService={serviceChargeValue}
@@ -289,4 +199,3 @@ export function EditItemsScreen() {
     </View>
   );
 }
-
