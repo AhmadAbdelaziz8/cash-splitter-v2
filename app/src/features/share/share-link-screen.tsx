@@ -58,7 +58,7 @@ export function ShareLinkScreen() {
         <AppText style={styles.text}>Drop it in the group chat. Everyone tags what’s theirs.</AppText>
         <View style={[styles.bubble, { backgroundColor: colors.surface }]}>
           <AppText>{MESSAGE}</AppText>
-          <AppText variant="link" color="accent" numberOfLines={1} ellipsizeMode="tail" selectable>
+          <AppText variant="link" color="accent" numberOfLines={1} ellipsizeMode="tail">
             {shareLink.replace("https://", "")}
           </AppText>
         </View>

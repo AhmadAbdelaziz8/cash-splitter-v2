@@ -36,11 +36,11 @@ tap("Take the photo", 2)
 time.sleep(3); shot("after-shutter"); time.sleep(20); shot("result")
 tap("Add items by hand", 2); time.sleep(3); shot("by-hand")
 tap("Add an item", 2); time.sleep(3); shot("sheet")
-f = [e for e in nodes() if e.get("class") == "android.widget.EditText"]
-for e, t in zip(f, ("Olive%soil", "8.50")):
-    a, b, c, d = map(int, re.findall(r"\d+", e.get("bounds"))); adb("shell", "input", "tap", str((a + c) // 2), str((b + d) // 2)); time.sleep(1); adb("shell", "input", "text", t); time.sleep(1)
-shot("typed"); adb("shell", "input", "keyevent", "111"); time.sleep(1)
-tap("Add item", 1) or tap("Save item", 1) or tap("Add to the bill", 1); time.sleep(2); shot("items")
+for i, t in enumerate(("Olive%soil", "8.50")):
+    e = [e for e in nodes() if e.get("class") == "android.widget.EditText"][i]
+    a, b, c, d = map(int, re.findall(r"\d+", e.get("bounds"))); adb("shell", "input", "tap", str((a + c) // 2), str((b + d) // 2)); time.sleep(3); adb("shell", "input", "text", t); time.sleep(1)
+shot("typed"); 
+tap("Add item", 3); time.sleep(2); shot("items")
 tap("Get the link", 2); time.sleep(3); shot("link")
 tap("Share the link", 2); time.sleep(4); shot("share-sheet")
 adb("shell", "input", "keyevent", "4"); adb("shell", "cmd", "uimode", "night", "yes"); time.sleep(3); shot("dark")
