@@ -1,7 +1,12 @@
-# The Vercel project only serves the receipt API.
+# One Vercel project serves the receipt API (api/) and the share page (static-web/).
 /*
 !/api
+!/static-web
 !/package.json
 !/package-lock.json
 !/tsconfig.json
 !/vercel.json
+
+# Netlify-only files. The same headers are set in vercel.json.
+/static-web/_headers
+/static-web/netlify.toml

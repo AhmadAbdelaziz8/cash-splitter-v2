@@ -12,5 +12,5 @@ export const API = {
 } as const;
 
 export const WEB_SHARING = {
-  BASE_URL: "https://cash-splitter-v2.netlify.app/",
+  BASE_URL: "https://cash-splitter-v2.vercel.app/",
 } as const;
