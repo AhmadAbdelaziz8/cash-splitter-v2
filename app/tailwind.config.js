@@ -13,6 +13,8 @@ const themeColors = Object.fromEntries(
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
+  // NativeWind throws on web with the default "media". Colours switch through CSS variables, not `dark:`.
+  darkMode: "class",
   presets: [require("nativewind/preset")],
   theme: {
     // Replaced, not extended: only theme tokens exist as classes.
