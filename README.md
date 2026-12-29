@@ -27,7 +27,11 @@ The AI key lives only on the server. The app never sees it.
 
 Receipt reading uses the **free tier of the Gemini API**. No billing account or card is needed.
 
-- The server tries free models in order: `gemini-3.8-flash`, then `gemini-3.5-flash-lite`, then `gemini-helium`. Change the list with `GEMINI_MODELS`.
+- The server tries the cheapest models first:
+  1. `gemma-4-26b-a4b-it`: free-only (there is no paid tier, so it never bills), the biggest free quota (about 30 requests a minute, 14,400 a day).
+  2. `gemini-3.5-flash-lite`: free tier, fast and reliable. Used when Gemma is busy.
+  3. `gemini-3.1-flash-lite`: free tier, a last resort.
+- Change the order with `GEMINI_MODELS` in `.env`.
 - Free tier limits are per Google Cloud project and reset daily. If you hit them, the app asks the user to wait a minute.
 - On the free tier, Google may use requests to improve its products. Don't scan anything private.
 

@@ -19,8 +19,12 @@ export type ParseResponse =
   | { success: false; error: string; errorType: ParseErrorType };
 
 // Vercel caps request bodies at 4.5 MB; base64 adds a third, so keep raw images under 3 MB.
-// Free-tier Gemini models that read images, tried in order. Override with GEMINI_MODELS.
-const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-helium"];
+// Cheapest models that read receipts well, tried in order. Override with GEMINI_MODELS.
+// - gemma-4-26b-a4b-it: free-only (no paid tier, so it never bills), highest free quota, 4B active params.
+//   It is often busy (503) and fails fast, so we fall through to:
+// - gemini-3.5-flash-lite: free tier, fast and reliable.
+// - gemini-3.1-flash-lite: free tier, older and cheaper Lite as a last resort.
+const DEFAULT_MODELS = ["gemma-4-26b-a4b-it", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
@@ -147,7 +151,7 @@ export async function parseReceipt(image: unknown, mimeType: unknown): Promise<P
     return { success: false, error: "That photo is too large. Try again with a smaller one.", errorType: "BAD_REQUEST" };
   }
 
-  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 45_000 } });
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 20_000 } });
   let lastError: unknown;
   let rateLimited = false;
 
