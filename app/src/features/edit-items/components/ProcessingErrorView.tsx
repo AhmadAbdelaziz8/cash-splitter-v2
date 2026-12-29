@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusView, type IconName, type StatusAction, type Tone } from "@/components/ui";
 import { ReceiptParsingError } from "@/lib/receipt";
 
@@ -83,6 +84,7 @@ export function ProcessingErrorView({
   onAddManually,
   onRetakePhoto,
 }: ProcessingErrorViewProps) {
+  const { top, bottom } = useSafeAreaInsets();
   const copy = (errorType && COPY[errorType]) || FALLBACK;
   const retry: StatusAction = { label: "Try again", icon: "refresh-outline", onPress: onRetry };
   const addManually: StatusAction = {
@@ -102,7 +104,7 @@ export function ProcessingErrorView({
       : [retry, addManually];
 
   return (
-    <View className="flex-1 px-6">
+    <View style={{ paddingTop: top, paddingBottom: bottom }} className="flex-1 px-6">
       <StatusView
         tone={copy.tone}
         icon={copy.icon}

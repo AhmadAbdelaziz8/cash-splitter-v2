@@ -6,15 +6,17 @@ import { StatusView } from "@/components/ui";
 import { ImagePreview } from "@/features/preview/components/ImagePreview";
 import { PreviewActions } from "@/features/preview/components/PreviewActions";
 import { useReceipt } from "@/lib/receipt";
-import { deleteImageFile } from "@/lib/utils/file-utils";
+import { deleteImageFile, isReceiptUri } from "@/lib/utils/file-utils";
 import { parseImage } from "@/lib/utils/image-utils";
 
 export function PreviewScreen() {
-  const { imageUri } = useLocalSearchParams<{ imageUri?: string }>();
+  const params = useLocalSearchParams<{ imageUri?: string }>();
+  // Only photos this app stored: the route can also be opened by a deep link.
+  const imageUri = params.imageUri && isReceiptUri(params.imageUri) ? params.imageUri : undefined;
   const [isProcessing, setIsProcessing] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const { setImageBase64 } = useReceipt();
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
 
   const handleRetake = async () => {
     if (isProcessing) return;
@@ -40,7 +42,9 @@ export function PreviewScreen() {
     setIsProcessing(true);
     try {
       setImageBase64(await parseImage(imageUri));
-      router.push("/edit-items");
+      await deleteImageFile(imageUri);
+      // Replace: the photo is gone, so back from the items goes to the camera.
+      router.replace("/edit-items");
     } catch (error) {
       Alert.alert(
         "Couldn't use this photo",
@@ -52,7 +56,10 @@ export function PreviewScreen() {
 
   if (!imageUri) {
     return (
-      <View className="flex-1 bg-background px-6">
+      <View
+        style={{ paddingTop: top, paddingBottom: bottom }}
+        className="flex-1 bg-background px-6"
+      >
         <StatusView
           tone="danger"
           icon="alert-circle-outline"

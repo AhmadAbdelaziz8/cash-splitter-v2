@@ -1,4 +1,5 @@
 import { Linking, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusView } from "@/components/ui";
 
 interface PermissionRequestViewProps {
@@ -6,8 +7,10 @@ interface PermissionRequestViewProps {
 }
 
 export function PermissionRequestView({ requestPermission }: PermissionRequestViewProps) {
+  const { top, bottom } = useSafeAreaInsets();
+
   return (
-    <View className="flex-1 bg-background px-6">
+    <View style={{ paddingTop: top, paddingBottom: bottom }} className="flex-1 bg-background px-6">
       <StatusView
         tone="primary"
         icon="camera-outline"

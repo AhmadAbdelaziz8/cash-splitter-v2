@@ -1,5 +1,6 @@
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { IMAGES } from "@/lib/constants/app-constants";
+import { deleteCacheFile } from "@/lib/utils/file-utils";
 
 /**
  * Shrinks a receipt photo and returns it as base64 JPEG.
@@ -23,6 +24,7 @@ export const parseImage = async (imageUri: string): Promise<string> => {
       compress: IMAGES.UPLOAD_QUALITY,
       base64: true,
     });
+    await deleteCacheFile(result.uri);
     if (!result.base64) throw new Error("No image data was produced");
     return result.base64;
   } catch (error) {

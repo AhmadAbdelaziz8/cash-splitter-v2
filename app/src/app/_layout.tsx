@@ -4,11 +4,14 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ReceiptProvider } from "@/lib/receipt";
+import { clearReceiptImages } from "@/lib/utils/file-utils";
 import { ThemeRoot, useThemeColors, useThemeFonts } from "@/theme";
 
 export { ErrorBoundary } from "expo-router";
 
 SplashScreen.preventAutoHideAsync();
+// Receipt photos from a previous run are never needed again.
+clearReceiptImages();
 
 export default function RootLayout() {
   const fontsReady = useThemeFonts();

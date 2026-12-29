@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Linking, Platform } from "react-native";
-import * as FileSystem from "expo-file-system/legacy";
+import { Alert, Linking } from "react-native";
 import {
   CameraView,
   useCameraPermissions,
@@ -9,6 +8,8 @@ import {
 } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
+import { ErrorType, logError } from "@/lib/utils/error-utils";
+import { storeReceiptImage } from "@/lib/utils/file-utils";
 
 interface UseCameraLogicResult {
   cameraRef: React.RefObject<CameraView | null>;
@@ -24,20 +25,12 @@ interface UseCameraLogicResult {
   handleCameraMountError: (error: CameraMountError) => void;
 }
 
-/** Copies a photo out of the cache so it survives until the preview is done with it. */
-async function storeImageTemporarily(originalUri: string): Promise<string> {
-  if (Platform.OS === "web") return originalUri;
-
-  const imageDir = FileSystem.documentDirectory + "images/";
-  await FileSystem.makeDirectoryAsync(imageDir, { intermediates: true });
-  const persistentUri = imageDir + Date.now() + "_receipt.jpg";
-  await FileSystem.copyAsync({ from: originalUri, to: persistentUri });
-  return persistentUri;
+async function openPreview(photoUri: string) {
+  router.push({ pathname: "/preview", params: { imageUri: await storeReceiptImage(photoUri) } });
 }
 
-function openPreview(imageUri: string) {
-  router.push({ pathname: "/preview", params: { imageUri } });
-}
+const logPermissionError = (error: unknown) =>
+  logError(ErrorType.PERMISSION, "Error requesting camera permission", error);
 
 export function useCameraLogic(): UseCameraLogicResult {
   const cameraRef = useRef<CameraView>(null);
@@ -57,7 +50,7 @@ export function useCameraLogic(): UseCameraLogicResult {
       const result = await requestPermission();
       if (!result.granted && !result.canAskAgain) Linking.openSettings();
     } catch (error) {
-      console.error("Error requesting camera permission:", error);
+      logPermissionError(error);
     }
   };
 
@@ -77,7 +70,7 @@ export function useCameraLogic(): UseCameraLogicResult {
           );
         }
       },
-      (error) => console.error("Error requesting camera permission:", error)
+      logPermissionError
     );
   }, [permission, requestPermission]);
 
@@ -95,20 +88,7 @@ export function useCameraLogic(): UseCameraLogicResult {
     setCapturing(true);
 
     try {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-      if (status !== "granted") {
-        Alert.alert(
-          "Photo access needed",
-          "Allow photo access to pick a receipt from your gallery.",
-          [
-            { text: "Cancel", style: "cancel" },
-            { text: "Open Settings", onPress: () => Linking.openSettings() },
-          ]
-        );
-        return;
-      }
-
+      // The system photo picker needs no photo permission.
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
         quality: 0.8,
@@ -116,7 +96,7 @@ export function useCameraLogic(): UseCameraLogicResult {
       });
 
       if (!result.canceled && result.assets.length > 0) {
-        openPreview(await storeImageTemporarily(result.assets[0].uri));
+        await openPreview(result.assets[0].uri);
       }
     } catch {
       Alert.alert("Couldn't open photos", "Please try again.");
@@ -149,7 +129,7 @@ export function useCameraLogic(): UseCameraLogicResult {
       });
 
       if (photo?.uri) {
-        openPreview(await storeImageTemporarily(photo.uri));
+        await openPreview(photo.uri);
       } else {
         Alert.alert("No photo taken", "Something went wrong. Please try again.");
       }
