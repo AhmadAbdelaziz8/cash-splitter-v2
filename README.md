@@ -69,7 +69,7 @@ cd app && npx tsc --noEmit && npm run lint
 
 ## Deploy
 
-Every merge to `main` deploys on its own. Each site only rebuilds when its folder changes.
+Every merge to `main` deploys on its own. Vercel always rebuilds (about 20 seconds); Netlify only rebuilds a site when its folder changes.
 
 | Part | Host | Setup (once) |
 | --- | --- | --- |
