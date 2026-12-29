@@ -31,7 +31,7 @@ export default function PreviewActions({
           className="mr-2"
         />
         <Text className="text-slate-700 text-base font-semibold">
-          Retake Photo
+          Retake
         </Text>
       </TouchableOpacity>
 
@@ -53,7 +53,7 @@ export default function PreviewActions({
           />
         )}
         <Text className="text-white text-base font-semibold">
-          {isProcessing ? "Processing..." : "Use This Image"}
+          {isProcessing ? "Preparing…" : "Use this photo"}
         </Text>
       </TouchableOpacity>
     </View>

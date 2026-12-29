@@ -138,11 +138,11 @@ export function useCameraLogic(): UseCameraLogicResult {
 
       if (status !== "granted") {
         Alert.alert(
-          "Permission Required",
-          "We need access to your photo library to select images.",
+          "Photo access needed",
+          "Allow photo access to pick a receipt from your gallery.",
           [
             { text: "Cancel", style: "cancel" },
-            { text: "Settings", onPress: () => Linking.openSettings() },
+            { text: "Open Settings", onPress: () => Linking.openSettings() },
           ]
         );
         return;
@@ -167,7 +167,7 @@ export function useCameraLogic(): UseCameraLogicResult {
       }
     } catch (error) {
       console.error("CAMERA_DEBUG: Error picking image:", error);
-      Alert.alert("Error", "Failed to access photo library");
+      Alert.alert("Couldn't open photos", "Please try again.");
     } finally {
       isCapturingRef.current = false;
       setIsCapturing(false);
@@ -182,14 +182,14 @@ export function useCameraLogic(): UseCameraLogicResult {
 
     if (!isCameraReady) {
       Alert.alert(
-        "Camera not ready",
-        "Please wait for the camera to initialize"
+        "One sec",
+        "The camera is still starting up."
       );
       return;
     }
 
     if (!cameraRef.current) {
-      Alert.alert("Error", "Camera reference not available");
+      Alert.alert("Camera problem", "Please close this screen and try again.");
       return;
     }
 
@@ -222,8 +222,8 @@ export function useCameraLogic(): UseCameraLogicResult {
         });
       } else {
         Alert.alert(
-          "Error",
-          "Failed to capture photo - no image data received. Please try again."
+          "No photo taken",
+          "Something went wrong. Please try again."
         );
       }
     } catch (error) {
@@ -232,9 +232,9 @@ export function useCameraLogic(): UseCameraLogicResult {
       if (error instanceof Error) {
         errorMessage = error.message;
       }
-      Alert.alert("Camera Error", `Failed to take picture: ${errorMessage}`, [
-        { text: "Try Again", style: "default" },
-        { text: "Select from Gallery", onPress: handleSelectFromGallery },
+      Alert.alert("Couldn't take the photo", errorMessage, [
+        { text: "Try again", style: "default" },
+        { text: "Pick from gallery", onPress: handleSelectFromGallery },
       ]);
     } finally {
       console.log("CAMERA_DEBUG: Finalizing capture, resetting state.");
@@ -250,16 +250,16 @@ export function useCameraLogic(): UseCameraLogicResult {
       setIsCapturing(false);
       setIsCameraReady(false);
       Alert.alert(
-        "Camera Error",
-        "Failed to initialize camera. This might be due to another app using the camera or hardware issues.",
+        "Camera won't start",
+        "Another app may be using it. Try again, or pick a photo from your gallery.",
         [
           {
-            text: "Try Again",
+            text: "Try again",
             onPress: () => {
               router.replace("/camera");
             },
           },
-          { text: "Use Gallery", onPress: handleSelectFromGallery },
+          { text: "Pick from gallery", onPress: handleSelectFromGallery },
         ]
       );
     },

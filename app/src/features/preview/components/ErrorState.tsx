@@ -16,11 +16,10 @@ export default function ErrorState({ onRetake }: ErrorStateProps) {
         className="mb-5"
       />
       <Text className="text-2xl font-bold text-slate-900 text-center mb-4">
-        No Image Found
+        No photo yet
       </Text>
       <Text className="text-base text-slate-600 text-center mb-8 leading-6">
-        It seems there was an issue receiving the image. Please try capturing it
-        again.
+        We didn’t get the photo. Please try again.
       </Text>
       <TouchableOpacity
         className="bg-blue-600 flex-row items-center justify-center py-4 px-6 rounded-xl"
@@ -33,7 +32,7 @@ export default function ErrorState({ onRetake }: ErrorStateProps) {
           className="mr-2"
         />
         <Text className="text-white text-base font-semibold">
-          Recapture Image
+          Take photo
         </Text>
       </TouchableOpacity>
     </View>

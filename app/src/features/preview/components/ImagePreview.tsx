@@ -43,10 +43,10 @@ export default function ImagePreview({
         <View className="absolute inset-0 justify-center items-center bg-gray-100 rounded-xl">
           <Ionicons name="image-outline" size={64} color="#9ca3af" />
           <Text className="mt-2 text-gray-600 text-center">
-            Failed to load image
+            Couldn’t show this photo
           </Text>
           <Text className="mt-1 text-gray-500 text-sm text-center px-4">
-            Please try taking another photo
+            Try taking another one
           </Text>
         </View>
       )}
@@ -56,7 +56,7 @@ export default function ImagePreview({
         className="w-full h-full rounded-xl"
         resizeMode="contain"
         accessible={true}
-        accessibilityLabel="Preview of captured receipt"
+        accessibilityLabel="Your receipt photo"
         onLoad={handleImageLoad}
         onError={handleImageError}
         style={{ opacity: loading || error ? 0 : 1 }}

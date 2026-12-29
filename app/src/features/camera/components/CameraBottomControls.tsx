@@ -51,8 +51,8 @@ export default function CameraBottomControls({
           onPress={onSelectFromGallery}
           disabled={isCapturing}
           accessible={true}
-          accessibilityLabel="Select photo from gallery"
-          accessibilityHint="Choose an existing photo from your photo library"
+          accessibilityLabel="Pick a photo"
+          accessibilityHint="Choose a receipt photo from your gallery"
         >
           <Ionicons
             name="images"
@@ -75,10 +75,10 @@ export default function CameraBottomControls({
             !isCameraReady
               ? "Camera not ready"
               : isCapturing
-              ? "Taking photo..."
+              ? "Taking photo…"
               : "Take photo"
           }
-          accessibilityHint="Capture a photo of your receipt"
+          accessibilityHint="Take a photo of your receipt"
         >
           <View
             className={`h-16 w-16 rounded-full ${

@@ -17,11 +17,11 @@ export default function ShareErrorState({ onDone }: ShareErrorStateProps) {
       />
 
       <Text className="text-3xl font-bold text-slate-800 text-center mb-4">
-        No Link Available
+        No link yet
       </Text>
 
       <Text className="text-base text-slate-600 text-center mb-8 leading-6">
-        Something went wrong, and the shareable link could not be generated.
+        We couldn’t create the link. Go back and try again.
       </Text>
 
       <TouchableOpacity
@@ -35,7 +35,7 @@ export default function ShareErrorState({ onDone }: ShareErrorStateProps) {
           className="mr-3"
         />
         <Text className="text-slate-800 text-lg font-semibold">
-          Back to Home
+          Back to home
         </Text>
       </TouchableOpacity>
     </View>

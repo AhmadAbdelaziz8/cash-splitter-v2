@@ -51,8 +51,8 @@ const TaxEditModal: React.FC<TaxEditModalProps> = ({
     const numericTax = parseFloat(trimmedTax);
     if (isNaN(numericTax) || numericTax < 0) {
       Alert.alert(
-        "Invalid Tax Percentage",
-        "Please enter a valid non-negative percentage for the tax, or leave it empty to remove tax."
+        "Check the tax",
+        "Enter a percentage of 0 or more, or leave it empty for no tax."
       );
       return;
     }
@@ -82,12 +82,12 @@ const TaxEditModal: React.FC<TaxEditModalProps> = ({
 
           <View className="mb-5">
             <Text className="text-sm text-slate-600 mb-2 font-medium">
-              Tax Percentage (%)
+              Tax rate
             </Text>
             <View className="flex-row items-center bg-slate-100 rounded-lg border border-slate-300">
               <TextInput
                 className="flex-1 text-slate-900 px-4 py-3 text-base text-right"
-                placeholder="e.g., 14"
+                placeholder="e.g. 14"
                 placeholderTextColor="#64748b"
                 value={taxInput}
                 onChangeText={setTaxInput}
@@ -97,8 +97,7 @@ const TaxEditModal: React.FC<TaxEditModalProps> = ({
               <Text className="text-lg text-slate-500 font-bold px-4">%</Text>
             </View>
             <Text className="text-xs text-slate-500 mt-2 text-center">
-              Enter the tax percentage (typically 14%). Leave empty to remove
-              tax.
+              Leave empty for no tax.
             </Text>
           </View>
 
@@ -128,7 +127,7 @@ const TaxEditModal: React.FC<TaxEditModalProps> = ({
                 className="mr-2"
               />
               <Text className="text-white text-base font-semibold">
-                Save Tax
+                Save
               </Text>
             </TouchableOpacity>
           </View>

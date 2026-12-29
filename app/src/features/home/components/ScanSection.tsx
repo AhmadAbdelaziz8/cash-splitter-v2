@@ -17,7 +17,7 @@ export default function ScanSection({ onScanPress }: ScanSectionProps) {
           Got a receipt?
         </Text>
         <Text className="text-lg text-slate-500 mb-10 text-center max-w-md px-4">
-          Scan it and we&apos;ll list every item for you. No sign-up needed.
+          Scan it and we’ll list every item for you. No sign-up needed.
         </Text>
         <TouchableOpacity
           className="w-full max-w-xs py-5 px-10 rounded-full items-center justify-center bg-sky-500 active:bg-sky-600 shadow-xl"

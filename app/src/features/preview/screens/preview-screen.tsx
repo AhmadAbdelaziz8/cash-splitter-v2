@@ -44,7 +44,7 @@ export function PreviewScreen() {
 
   const handleProceed = async () => {
     if (!imageUri) {
-      Alert.alert("Error", "No image URI found. Please retake the photo.");
+      Alert.alert("No photo", "Please take the photo again.");
       return;
     }
     if (isProcessing) {
@@ -63,10 +63,8 @@ export function PreviewScreen() {
     } catch (error) {
       console.error("PREVIEW_DEBUG: Error processing image:", error);
       Alert.alert(
-        "Processing Error",
-        `Failed to prepare image: ${
-          error instanceof Error ? error.message : "Unknown error"
-        }`
+        "Couldn't use this photo",
+        error instanceof Error ? error.message : "Please try another photo."
       );
       setIsProcessing(false);
     }

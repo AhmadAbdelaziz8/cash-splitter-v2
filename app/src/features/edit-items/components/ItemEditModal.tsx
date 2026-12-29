@@ -56,8 +56,8 @@ const ItemEditModal: React.FC<ItemEditModalProps> = ({
       numericQuantity <= 0
     ) {
       Alert.alert(
-        "Invalid Input",
-        "Please provide a valid name, a positive price, and a quantity greater than zero."
+        "Check this item",
+        "Add a name, a price of 0 or more, and a quantity of at least 1."
       );
       return;
     }
@@ -82,7 +82,7 @@ const ItemEditModal: React.FC<ItemEditModalProps> = ({
         <View className="w-[90%] max-w-[400px] bg-white rounded-xl p-5 shadow-lg">
           <View className="flex-row justify-between items-center mb-5">
             <Text className="text-xl font-bold text-slate-900">
-              {item ? "Edit Item Details" : "Add New Item"}
+              {item ? "Edit item" : "Add item"}
             </Text>
             <TouchableOpacity onPress={onClose} className="p-1">
               <Ionicons name="close-circle-outline" size={30} color="#94a3b8" />
@@ -91,11 +91,11 @@ const ItemEditModal: React.FC<ItemEditModalProps> = ({
 
           <View className="mb-4">
             <Text className="text-sm text-slate-600 mb-2 font-medium">
-              Item Name
+              Item
             </Text>
             <TextInput
               className="bg-slate-100 text-slate-900 rounded-lg px-4 py-3 text-base border border-slate-300"
-              placeholder="e.g., Coffee, Sandwich"
+              placeholder="e.g. Coffee"
               placeholderTextColor="#64748b"
               value={name}
               onChangeText={setName}
@@ -158,7 +158,7 @@ const ItemEditModal: React.FC<ItemEditModalProps> = ({
                 className="mr-2"
               />
               <Text className="text-white text-base font-semibold">
-                Save Item
+                Save
               </Text>
             </TouchableOpacity>
           </View>

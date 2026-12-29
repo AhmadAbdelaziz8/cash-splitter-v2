@@ -23,11 +23,11 @@ export default function SuccessState({
       />
 
       <Text className="text-3xl font-bold text-slate-800 text-center mb-4">
-        Link Generated!
+        Your link is ready
       </Text>
 
       <Text className="text-base text-slate-600 text-center mb-6 leading-6">
-        Share this link with your friends:
+        Send it to everyone at the table. They tap what they had and see what they owe.
       </Text>
 
       <View className="bg-slate-100 py-4 px-5 rounded-xl border border-slate-200 mb-8 w-full min-h-[60px] justify-center">
@@ -48,7 +48,7 @@ export default function SuccessState({
           color="white"
           className="mr-3"
         />
-        <Text className="text-white text-lg font-semibold">Share Link</Text>
+        <Text className="text-white text-lg font-semibold">Share link</Text>
       </TouchableOpacity>
 
       <TouchableOpacity

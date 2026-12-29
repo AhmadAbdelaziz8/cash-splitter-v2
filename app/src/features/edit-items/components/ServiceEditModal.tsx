@@ -49,8 +49,8 @@ const ServiceEditModal: React.FC<ServiceEditModalProps> = ({
     const numericValue = parseFloat(trimmedValue);
     if (isNaN(numericValue) || numericValue < 0) {
       Alert.alert(
-        "Invalid Service Amount",
-        "Please enter a valid non-negative amount for the service charge, or leave it empty to remove."
+        "Check the amount",
+        "Enter an amount of 0 or more, or leave it empty for none."
       );
       return;
     }
@@ -73,7 +73,7 @@ const ServiceEditModal: React.FC<ServiceEditModalProps> = ({
         <View className="w-[90%] max-w-[400px] bg-white rounded-xl p-5 shadow-lg">
           <View className="flex-row justify-between items-center mb-5">
             <Text className="text-xl font-bold text-slate-900">
-              Edit Service Charge
+              Edit service charge
             </Text>
             <TouchableOpacity onPress={onClose} className="p-1">
               <Ionicons name="close-circle-outline" size={30} color="#94a3b8" />
@@ -82,12 +82,12 @@ const ServiceEditModal: React.FC<ServiceEditModalProps> = ({
 
           <View className="mb-5">
             <Text className="text-sm text-slate-600 mb-2 font-medium">
-              Service Amount ($)
+              Amount
             </Text>
             <View className="flex-row items-center bg-slate-100 rounded-lg border border-slate-300">
               <TextInput
                 className="flex-1 text-slate-900 px-4 py-3 text-base text-right"
-                placeholder="e.g., 10.00"
+                placeholder="e.g. 10.00"
                 placeholderTextColor="#64748b"
                 value={serviceValueInput}
                 onChangeText={setServiceValueInput}
@@ -96,7 +96,7 @@ const ServiceEditModal: React.FC<ServiceEditModalProps> = ({
               />
             </View>
             <Text className="text-xs text-slate-500 mt-2 text-center">
-              Enter the service charge. Leave empty or enter 0 to remove.
+              Includes tips and delivery. Split equally. Leave empty for none.
             </Text>
           </View>
 
@@ -126,7 +126,7 @@ const ServiceEditModal: React.FC<ServiceEditModalProps> = ({
                 className="mr-2"
               />
               <Text className="text-white text-base font-semibold">
-                Save Service
+                Save
               </Text>
             </TouchableOpacity>
           </View>

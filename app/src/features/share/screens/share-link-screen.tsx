@@ -13,17 +13,17 @@ export function ShareLinkScreen() {
 
   const handleShare = async () => {
     if (!shareableLink) {
-      Alert.alert("Error", "No link generated to share.");
+      Alert.alert("No link yet", "Go back and create one first.");
       return;
     }
     try {
       await Share.share({
-        message: `Here's the bill to split: ${shareableLink}`,
+        message: `Here's our bill. Tap what you had to see what you owe: ${shareableLink}`,
         url: shareableLink, // For iOS, url is more prominent
-        title: "Split Bill", // For Android, title is shown
+        title: "Split the bill", // For Android, title is shown
       });
     } catch (error) {
-      Alert.alert("Error", "Failed to share the link.");
+      Alert.alert("Couldn't share", "Please try again.");
     }
   };
 

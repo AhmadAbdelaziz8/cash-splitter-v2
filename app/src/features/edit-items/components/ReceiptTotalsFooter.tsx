@@ -40,11 +40,11 @@ const ReceiptTotalsFooter: React.FC<ReceiptTotalsFooterProps> = ({
 
   const { serviceDisplayAmount, serviceDisplayText } = useMemo(() => {
     let displayAmount = 0;
-    let displayText = "Service Charge:";
+    let displayText = "Service:";
 
     if (typeof serviceCharge === "number") {
       displayAmount = serviceCharge;
-      displayText = "Service (Fixed):";
+      displayText = "Service (split equally):";
     }
     return {
       serviceDisplayAmount: displayAmount,
@@ -92,7 +92,7 @@ const ReceiptTotalsFooter: React.FC<ReceiptTotalsFooterProps> = ({
 
   return (
     <View className="mt-5 pt-4 border-t border-slate-200 bg-white px-4 pb-3 rounded-lg shadow-sm">
-      {renderTotalRow("Items Subtotal:", `$${itemsSubtotal.toFixed(2)}`)}
+      {renderTotalRow("Subtotal:", `$${itemsSubtotal.toFixed(2)}`)}
       {renderTotalRow(
         taxDisplayText,
         `$${taxDisplayAmount.toFixed(2)}`,
@@ -109,7 +109,7 @@ const ReceiptTotalsFooter: React.FC<ReceiptTotalsFooterProps> = ({
       {originalReceiptTotal !== null && grandTotal !== originalReceiptTotal && (
         <View className="flex-row justify-between items-center mt-2 mb-3 py-2 px-3 bg-slate-100 rounded">
           <Text className="text-sm text-slate-600">
-            Original Receipt Total:
+            Receipt total:
           </Text>
           <Text className="text-sm font-medium text-slate-700">
             ${originalReceiptTotal.toFixed(2)}
@@ -118,7 +118,7 @@ const ReceiptTotalsFooter: React.FC<ReceiptTotalsFooterProps> = ({
       )}
 
       <View className="h-px bg-slate-300 my-3" />
-      {renderTotalRow("Final Grand Total:", `$${grandTotal.toFixed(2)}`, true)}
+      {renderTotalRow("Total:", `$${grandTotal.toFixed(2)}`, true)}
     </View>
   );
 };

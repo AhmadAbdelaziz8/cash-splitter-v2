@@ -94,15 +94,15 @@ export function EditItemsScreen() {
   };
 
   const handleDeleteItem = (id: string) => {
-    Alert.alert("Delete Item", "Are you sure you want to delete this item?", [
+    Alert.alert("Remove item?", "It will be taken off the bill.", [
       { text: "Cancel", style: "cancel" },
-      { text: "Delete", onPress: () => deleteItem(id), style: "destructive" },
+      { text: "Remove", onPress: () => deleteItem(id), style: "destructive" },
     ]);
   };
 
   const handleFinalize = () => {
     if (items.length === 0) {
-      Alert.alert("No Items", "Please add or scan items before finalizing.");
+      Alert.alert("No items yet", "Add at least one item first.");
       return;
     }
     generateShareableLink();
@@ -121,8 +121,8 @@ export function EditItemsScreen() {
         .finally(() => setIsProcessingLocally(false));
     } else {
       Alert.alert(
-        "Missing Image",
-        "No image data to process. Please go back and capture an image."
+        "No photo",
+        "Take a photo of your receipt first."
       );
       router.replace("/camera");
     }
@@ -150,10 +150,10 @@ export function EditItemsScreen() {
       <View className="flex-1 bg-white items-center justify-center">
         <ActivityIndicator size="large" color="#3b82f6" className="mb-4" />
         <Text className="text-xl font-semibold text-slate-900 mb-2">
-          Processing Your Receipt...
+          Reading your receipt…
         </Text>
         <Text className="text-base text-slate-600 text-center px-6">
-          Extracting items, just a moment!
+          This takes a few seconds.
         </Text>
       </View>
     );
@@ -188,7 +188,7 @@ export function EditItemsScreen() {
             </TouchableOpacity>
             <View className="flex-1 mx-4">
               <Text className="text-xl font-bold text-slate-900 text-center">
-                Edit Receipt Items
+                Check your items
               </Text>
             </View>
             <TouchableOpacity
@@ -212,16 +212,16 @@ export function EditItemsScreen() {
               className="mb-4"
             />
             <Text className="text-xl font-semibold text-slate-600 mb-2">
-              No Items Found
+              No items yet
             </Text>
             <Text className="text-slate-500 text-center mb-6">
-              Add items manually or retry processing your receipt.
+              Add items by hand, or scan the receipt again.
             </Text>
             <TouchableOpacity
               onPress={openItemModalToAdd}
               className="bg-blue-600 px-6 py-3 rounded-xl"
             >
-              <Text className="text-white font-semibold">Add First Item</Text>
+              <Text className="text-white font-semibold">Add an item</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -259,7 +259,7 @@ export function EditItemsScreen() {
             disabled={items.length === 0}
           >
             <Text className="text-white font-bold text-lg">
-              Create Shareable Link
+              Get share link
             </Text>
           </TouchableOpacity>
         </View>

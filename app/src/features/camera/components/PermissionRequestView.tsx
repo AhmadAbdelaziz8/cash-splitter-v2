@@ -21,7 +21,7 @@ export default function PermissionRequestView({
   return (
     <View className="flex-1 justify-center items-center p-4 bg-gray-50">
       <Text className="text-lg mb-4 text-center text-gray-800">
-        We need your permission to use the camera
+        Cash Splitter needs your camera to scan receipts
       </Text>
       <Text className="text-sm mb-6 text-center text-gray-600">
         Permission status: {permissionStatus}
@@ -32,7 +32,7 @@ export default function PermissionRequestView({
         onPress={requestPermission}
       >
         <Text className="text-gray-800 font-bold text-center text-base">
-          GRANT PERMISSION
+          Allow camera
         </Text>
       </TouchableOpacity>
 
