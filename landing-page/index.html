@@ -20,24 +20,24 @@
   </head>
   <body class="bg-background font-sans text-text antialiased">
     <svg hidden>
+      <!-- Same glyphs as the app: app/src/components/ui/icons/glyphs.ts -->
       <symbol id="i-download" viewBox="0 0 24 24">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+        <path d="M12 3.5v11M8 10.5l4 4 4-4M4.5 14.5v4a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4" />
       </symbol>
       <symbol id="i-check" viewBox="0 0 24 24">
-        <path d="M20 6 9 17l-5-5" />
+        <path d="M4.5 12.5l5 5L19.5 7" />
       </symbol>
       <symbol id="i-camera" viewBox="0 0 24 24">
-        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" />
-        <circle cx="12" cy="13" r="3" />
+        <path d="M3.5 9a2 2 0 0 1 2-2h1.75l1.5-2.25h6.5L16.75 7h1.75a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM15.25 13a3.25 3.25 0 1 1-6.5 0a3.25 3.25 0 1 1 6.5 0" />
       </symbol>
-      <symbol id="i-sparkles" viewBox="0 0 24 24">
-        <path d="M9.94 15.5a2 2 0 0 0-1.44-1.44l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0zM20 3v4M22 5h-4" />
+      <symbol id="i-sparkle" viewBox="0 0 24 24">
+        <path d="M10.5 7c.6 3.7 2.8 5.9 6.5 6.5-3.7.6-5.9 2.8-6.5 6.5-.6-3.7-2.8-5.9-6.5-6.5 3.7-.6 5.9-2.8 6.5-6.5zM18 3.5v5M15.5 6h5" />
       </symbol>
       <symbol id="i-pencil" viewBox="0 0 24 24">
-        <path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4" />
+        <path d="M5 15.5 15.8 4.7a1.8 1.8 0 0 1 2.55 0l.95.95a1.8 1.8 0 0 1 0 2.55L8.5 19 4 20zM14 6.5l3.5 3.5" />
       </symbol>
-      <symbol id="i-link" viewBox="0 0 24 24">
-        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+      <symbol id="i-share" viewBox="0 0 24 24">
+        <path d="M12 14.5v-11M8 7.5l4-4 4 4M8 11H6.5a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2H16" />
       </symbol>
       <symbol id="i-github" viewBox="0 0 24 24">
         <path
@@ -139,7 +139,7 @@
             <li class="reveal step-card delay-100">
               <div class="flex items-start justify-between">
                 <span class="tile bg-accent-soft text-accent-ink">
-                  <svg class="icon h-6 w-6" aria-hidden="true"><use href="#i-sparkles" /></svg>
+                  <svg class="icon h-6 w-6" aria-hidden="true"><use href="#i-sparkle" /></svg>
                 </span>
                 <span class="font-display font-bold text-text-subtle" aria-hidden="true">02</span>
               </div>
@@ -159,7 +159,7 @@
             <li class="reveal step-card delay-300">
               <div class="flex items-start justify-between">
                 <span class="tile bg-primary text-primary-foreground">
-                  <svg class="icon h-6 w-6" aria-hidden="true"><use href="#i-link" /></svg>
+                  <svg class="icon h-6 w-6" aria-hidden="true"><use href="#i-share" /></svg>
                 </span>
                 <span class="font-display font-bold text-text-subtle" aria-hidden="true">04</span>
               </div>

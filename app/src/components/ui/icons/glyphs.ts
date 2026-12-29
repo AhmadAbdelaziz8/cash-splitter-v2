@@ -41,6 +41,8 @@ export const GLYPHS = {
   share:
     "M12 14.5v-11M8 7.5l4-4 4 4" +
     "M8 11H6.5a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2H16",
+  /** An arrow dropping into a tray: the APK download. */
+  download: "M12 3.5v11M8 10.5l4 4 4-4M4.5 14.5v4a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4",
   link:
     "M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" +
     "M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1",
