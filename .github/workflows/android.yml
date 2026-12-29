@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  MAX_APK_MB: 20
+  MAX_APK_MB: 14
 
 jobs:
   test-build:
