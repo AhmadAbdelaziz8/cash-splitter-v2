@@ -69,22 +69,22 @@ cd app && npx tsc --noEmit && npm run lint
 
 ## Deploy
 
-**API (Vercel):** import this repo in Vercel with the repo root as the project root. Add `GEMINI_API_KEY` under *Settings → Environment Variables*. The endpoint is `https://<your-project>.vercel.app/api/parse-receipt`.
+Every merge to `main` deploys on its own. Each site only rebuilds when its folder changes.
 
-**App:** set `EXPO_PUBLIC_API_URL` to your Vercel URL before building, for example in `app/.env` or as an EAS environment variable, then:
+| Part | Host | Setup (once) |
+| --- | --- | --- |
+| API (`api/`) | Vercel | Import the repo with the root as the project root. Add `GEMINI_API_KEY` in *Settings → Environment Variables*. Config: `vercel.json`, `.vercelignore`. |
+| Share page (`static-web/`) | Netlify | Link the repo, base directory `static-web`. Config: `static-web/netlify.toml`. |
+| Landing page (`landing-page/`) | Netlify | Link the repo, base directory `landing-page`. Netlify rebuilds `tailwind.css`. Config: `landing-page/netlify.toml`. |
+
+**App:** set `EXPO_PUBLIC_API_URL` to the Vercel URL (for example `https://<project>.vercel.app`) in `app/.env` or as an EAS environment variable, then:
 
 ```bash
 cd app
 npm run build:android
 ```
 
-**Share page and landing page:** both are static folders. Deploy each to Netlify (or any static host). If the share page moves, update `WEB_SHARING.BASE_URL` in `app/src/lib/constants/app-constants.ts`.
-
-**Security:** `/api/parse-receipt` is public, so it limits each IP to 5 requests a minute and 50 a day, and all clients together to `DAILY_REQUEST_CAP` (default 1000) a day. These counters live in memory, so on Vercel each warm instance counts on its own and a cold start resets them. For real protection:
-
-- Add a [Vercel Firewall](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) rate-limit rule for `/api/parse-receipt`.
-- Keep `GEMINI_API_KEY` in an AI Studio project that never has billing enabled, so abuse can only pause the free quota, never run up a bill.
-- Set `ALLOWED_ORIGINS` if a website calls the API from the browser. The native app sends no `Origin` and needs nothing.
+If the share page moves, update `WEB_SHARING.BASE_URL` in `app/src/lib/constants/app-constants.ts`.
 
 ## App structure
 
