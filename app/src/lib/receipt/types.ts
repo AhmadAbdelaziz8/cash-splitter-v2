@@ -1,7 +1,7 @@
 // Global type definitions for the Cash Splitter app
 
 // ===== RECEIPT ITEM TYPES =====
-// Base interface for receipt items as returned by LLM
+// Receipt item as returned by the receipt API
 export interface LLMReceiptItem {
   itemName: string;
   itemPrice: number;
@@ -30,7 +30,7 @@ export interface ReceiptData {
   service?: number; // Always fixed number for equal distribution
 }
 
-/** LLM parse output before mapping into context ReceiptItem */
+/** Receipt API output before mapping into context ReceiptItem */
 export interface ParsedReceiptData {
   items: Array<{
     itemName: string;
@@ -48,6 +48,8 @@ export enum ReceiptParsingError {
   NO_ITEMS_FOUND = "NO_ITEMS_FOUND",
   UNREADABLE_IMAGE = "UNREADABLE_IMAGE",
   INVALID_RECEIPT = "INVALID_RECEIPT",
+  RATE_LIMITED = "RATE_LIMITED",
+  SERVER_ERROR = "SERVER_ERROR",
 }
 
 export interface ParseResult {

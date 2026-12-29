@@ -39,6 +39,7 @@ export function EditItemsScreen() {
     processingErrorType,
     processReceiptImage,
     setProcessingError,
+    resetState,
   } = useReceipt();
 
   const [itemModalVisible, setItemModalVisible] = useState(false);
@@ -127,13 +128,8 @@ export function EditItemsScreen() {
     }
   };
 
-  const handleGoBackToHome = () => {
-    setProcessingError(null);
-    router.replace("/(tabs)");
-  };
-
   const handleRetakePhoto = () => {
-    setProcessingError(null);
+    resetState();
     router.replace("/camera");
   };
 
@@ -170,7 +166,6 @@ export function EditItemsScreen() {
         errorType={processingErrorType || undefined}
         onRetry={handleRetryProcess}
         onAddManually={handleAddManually}
-        onGoToSettings={handleGoBackToHome}
         onRetakePhoto={handleRetakePhoto}
       />
     );

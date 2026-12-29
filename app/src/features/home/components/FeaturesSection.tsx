@@ -16,10 +16,10 @@ export default function FeaturesSection({ features }: FeaturesSectionProps) {
   return (
     <View className="mt-16">
       <Text className="text-xl font-bold text-slate-800 mb-4 text-center">
-        How It Works
+        How it works
       </Text>
       <Text className="text-sm text-slate-500 mb-12 text-center max-w-xl mx-auto px-4">
-        Splitting bills is now simpler than ever. Just follow these easy steps.
+        Four quick steps, and nobody does math at the table.
       </Text>
       <View className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {features.map((feature, index) => (

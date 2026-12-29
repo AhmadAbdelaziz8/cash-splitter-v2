@@ -18,6 +18,8 @@ export const IMAGES = {
   QUALITY: 0.8,
   ASPECT_RATIO: [4, 3] as const,
   HEIGHT: 320, // h-80 in Tailwind
+  UPLOAD_MAX_WIDTH: 1600,
+  UPLOAD_QUALITY: 0.7,
 } as const;
 
 export const COLORS = {
@@ -28,54 +30,45 @@ export const COLORS = {
 } as const;
 
 export const MESSAGES = {
-  CAMERA_PERMISSION:
-    "Allow Cash Splitter to access your camera to scan receipts",
-  GALLERY_PERMISSION:
-    "Allow Cash Splitter to access your photo library to select receipt images",
-  NO_API_KEY:
-    "Google API Key not found. Please set your API key in the app settings.",
+  CAMERA_PERMISSION: "Cash Splitter uses your camera to scan receipts.",
+  GALLERY_PERMISSION: "Cash Splitter opens your photos so you can pick a receipt.",
   PROCESSING_STEPS: [
-    "Analyzing receipt...",
-    "Identifying items...",
-    "Calculating totals...",
-    "Preparing results...",
+    "Reading your receipt...",
+    "Finding the items...",
+    "Adding it up...",
+    "Almost done...",
   ],
-  WEB_URL_GENERATED: "Web link created! Share with your friends.",
-  WEB_URL_ERROR: "Failed to create web link. Using fallback sharing.",
-  WEB_URL_TOO_LONG: "Receipt data too large for URL. Using summary sharing.",
+  WEB_URL_GENERATED: "Your link is ready. Send it to your friends.",
+  WEB_URL_ERROR: "Couldn't create the link. Please try again.",
+  WEB_URL_TOO_LONG: "This bill is too long for one link.",
 
-  // Error Messages
   ERRORS: {
-    NETWORK: "Network error. Please check your connection and try again.",
-    TIMEOUT: "Request timed out. Please try again.",
-    INVALID_API_KEY: "Invalid API key. Please check your settings.",
-    PROCESSING_FAILED: "Failed to process receipt. Please try again.",
-    CAMERA_ERROR: "Camera error occurred. Please try again.",
-    PERMISSION_DENIED:
-      "Permission denied. Please enable permissions in settings.",
+    NETWORK: "You're offline. Check your connection and try again.",
+    TIMEOUT: "This is taking too long. Please try again.",
+    PROCESSING_FAILED: "We couldn't read this receipt. Please try again.",
+    CAMERA_ERROR: "The camera had a problem. Please try again.",
+    PERMISSION_DENIED: "Permission needed. You can turn it on in Settings.",
   },
 
-  // Success Messages
   SUCCESS: {
-    API_KEY_SAVED: "API key saved successfully!",
-    RECEIPT_PROCESSED: "Receipt processed successfully!",
-    ITEM_ADDED: "Item added successfully!",
-    ITEM_UPDATED: "Item updated successfully!",
-    ITEM_DELETED: "Item deleted successfully!",
+    RECEIPT_PROCESSED: "Receipt scanned!",
+    ITEM_ADDED: "Item added",
+    ITEM_UPDATED: "Item updated",
+    ITEM_DELETED: "Item removed",
   },
 } as const;
 
 export const API = {
-  GEMINI_MODELS: ["gemini-3.5-flash-lite", "gemma-4-31b-it"] as const,
   DEFAULT_MIME_TYPE: "image/jpeg",
-  TIMEOUT_MS: 30000,
+  DEV_PORT: 3000,
+  TIMEOUT_MS: 60000,
   MAX_RETRIES: 3,
 } as const;
 
 export const WEB_SHARING = {
   BASE_URL: "https://cash-splitter-v2.netlify.app/",
   MAX_URL_LENGTH: 2048,
-  FALLBACK_SHARE_MESSAGE: "Check out this bill split calculation!",
+  FALLBACK_SHARE_MESSAGE: "Here's our bill. Tap to see what you owe.",
 } as const;
 
 // UI Constants
