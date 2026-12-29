@@ -3,69 +3,97 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cash Splitter - Web</title>
-    <link rel="icon" href="appIcon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
+    <title>Your share | Cash Splitter</title>
     <meta
       name="description"
-      content="Split your bills easily with friends using Cash Splitter"
+      content="See what you owe. Tick what you had and Cash Splitter does the math."
     />
-    <meta property="og:title" content="Cash Splitter - Split Your Bill" />
+    <meta property="og:title" content="Split the bill with Cash Splitter" />
     <meta
       property="og:description"
-      content="Calculate your share of the bill"
+      content="Tap what you had and see what you owe."
     />
     <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#FBF5EC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17120F" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="appIcon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <!-- Main application container -->
-    <div class="container">
-      <!-- Application Header -->
-      <header class="app-header">
-        <h1>Cash Splitter</h1>
+    <main class="page">
+      <header class="brand">
+        <img class="brand__mark" src="appIcon.svg" alt="" width="28" height="28" />
+        <h1 class="brand__name">Cash Splitter</h1>
       </header>
 
-      <!-- Receipt Interaction Area -->
-      <section class="receipt-section">
-        <h2>📄 Receipt Items</h2>
-
-        <!-- Action Buttons -->
-        <div class="quick-actions">
-          <button type="button" class="action-btn" id="select-all-btn">
-            ✅ Select All
-          </button>
-          <button type="button" class="action-btn" id="clear-all-btn">
-            ❌ Clear All
-          </button>
-        </div>
-
-        <div
-          id="people-input-container"
-          class="people-input-container"
-          style="display: none"
-        >
-          <label for="number-of-people"
-            >Number of People (for fixed service):</label
-          >
-          <input
-            type="number"
-            id="number-of-people"
-            name="number-of-people"
-            value="1"
-            min="1"
-            class="people-input"
-          />
-        </div>
-
-        <div id="receipt-items-container" class="receipt-items-container"></div>
-
-        <div id="user-total" class="user-total-container">
-          <!-- Content will be populated by JavaScript -->
-        </div>
-
-        <div id="overall-summary" class="overall-summary-container"></div>
+      <section class="intro">
+        <h2 class="intro__title">What did you have?</h2>
+        <p class="intro__text">
+          Tick your items. Shared something? Use − and + to set how many people split it.
+        </p>
       </section>
-    </div>
+
+      <div class="quick-actions">
+        <button type="button" class="pill-button" id="select-all-btn">Select all</button>
+        <button type="button" class="pill-button" id="clear-all-btn">Clear</button>
+      </div>
+
+      <div id="people-input-container" class="people-field" hidden>
+        <label class="people-field__label" for="number-of-people">
+          People splitting the service charge:
+        </label>
+        <input
+          type="number"
+          id="number-of-people"
+          name="number-of-people"
+          value="1"
+          min="1"
+          inputmode="numeric"
+          class="people-field__input num"
+        />
+      </div>
+
+      <div id="receipt-items-container" class="receipt card"></div>
+
+      <section id="user-total" class="ticket" aria-live="polite">
+        <div class="ticket__body">
+          <h2 class="overline ticket__label">Your share</h2>
+          <p class="ticket__amount num">
+            <span class="ticket__currency">$</span><span id="user-total-amount">0.00</span>
+          </p>
+          <p class="ticket__breakdown" id="user-total-breakdown"></p>
+        </div>
+      </section>
+
+      <section id="overall-summary" class="bill card">
+        <h2 class="overline">Whole bill</h2>
+        <dl class="bill__rows">
+          <div class="bill__row">
+            <dt>Subtotal</dt>
+            <dd class="num" id="bill-subtotal"></dd>
+          </div>
+          <div class="bill__row">
+            <dt id="bill-tax-label">Tax</dt>
+            <dd class="num" id="bill-tax"></dd>
+          </div>
+          <div class="bill__row">
+            <dt>Service</dt>
+            <dd class="num" id="bill-service"></dd>
+          </div>
+        </dl>
+        <hr class="bill__divider" />
+        <p class="bill__total">
+          <span>Total</span>
+          <span class="num bill__total-amount" id="bill-total"></span>
+        </p>
+      </section>
+    </main>
     <script src="main.js"></script>
   </body>
 </html>

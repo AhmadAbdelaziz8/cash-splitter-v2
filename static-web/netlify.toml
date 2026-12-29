@@ -1,0 +1,3 @@
+# Netlify site for share links. Base directory: static-web. Deploys on every push to main.
+[build]
+  publish = "."

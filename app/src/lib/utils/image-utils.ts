@@ -1,41 +1,37 @@
-import * as FileSystem from "expo-file-system/legacy";
-import { Platform } from "react-native";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import { IMAGES } from "@/lib/constants/app-constants";
+import { deleteCacheFile } from "@/lib/utils/file-utils";
 
+/**
+ * Shrinks a receipt photo and returns it as base64 JPEG.
+ * Keeps uploads small (well under the API's size limit) while text stays readable.
+ */
 export const parseImage = async (imageUri: string): Promise<string> => {
   if (!imageUri) {
     throw new Error("Image URI is required");
   }
 
   try {
-    // Web environment
-    if (Platform.OS === "web") {
-      // For web, we'll just pass the URI through since we can't use FileSystem
-      // The imageUri in web is already usable for display
-      return imageUri;
-    }
-    // Native environment (iOS/Android)
-    else {
-      // Ensure the document directory exists
-      const docDir = FileSystem.documentDirectory + "images/";
-      await FileSystem.makeDirectoryAsync(docDir, { intermediates: true });
-
-      const newImageUri = docDir + Date.now() + "_" + imageUri.split("/").pop();
-
-      await FileSystem.copyAsync({
-        from: imageUri,
-        to: newImageUri,
-      });
-
-      const image = await FileSystem.readAsStringAsync(newImageUri, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-      return image;
-    }
+    const original = await ImageManipulator.manipulate(imageUri).renderAsync();
+    const image =
+      original.width > IMAGES.UPLOAD_MAX_WIDTH
+        ? await ImageManipulator.manipulate(original)
+            .resize({ width: IMAGES.UPLOAD_MAX_WIDTH })
+            .renderAsync()
+        : original;
+    const result = await image.saveAsync({
+      format: SaveFormat.JPEG,
+      compress: IMAGES.UPLOAD_QUALITY,
+      base64: true,
+    });
+    await deleteCacheFile(result.uri);
+    if (!result.base64) throw new Error("No image data was produced");
+    return result.base64;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     if (__DEV__) {
       console.error("Error in parseImage:", error);
     }
-    throw new Error(`Failed to parse image: ${errorMessage}`);
+    throw new Error(`Couldn't prepare the photo: ${errorMessage}`);
   }
 };

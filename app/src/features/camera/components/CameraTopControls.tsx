@@ -1,37 +1,35 @@
-import React from "react";
-import { View, TouchableOpacity } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { IconButton } from "@/components/ui";
 
 interface CameraTopControlsProps {
   onBack: () => void;
   onToggleFacing: () => void;
-  insetsTop: number;
 }
 
-export default function CameraTopControls({
+export function CameraTopControls({
   onBack,
   onToggleFacing,
-  insetsTop,
 }: CameraTopControlsProps) {
+  const { top } = useSafeAreaInsets();
+
   return (
     <View
-      className="absolute top-0 left-0 right-0 z-10"
-      style={{ paddingTop: insetsTop }}
+      style={{ paddingTop: top + 12 }}
+      className="absolute left-0 right-0 top-0 flex-row justify-between px-5"
     >
-      <View className="flex-row items-center justify-between p-4">
-        <TouchableOpacity
-          className="bg-white/80 p-3 rounded-full shadow-md"
-          onPress={onBack}
-        >
-          <Ionicons name="arrow-back" size={28} color="#374151" />
-        </TouchableOpacity>
-        <TouchableOpacity
-          className="bg-white/80 p-3 rounded-full shadow-md"
-          onPress={onToggleFacing}
-        >
-          <Ionicons name="camera-reverse" size={28} color="#374151" />
-        </TouchableOpacity>
-      </View>
+      <IconButton
+        variant="glass"
+        icon="back"
+        accessibilityLabel="Go back"
+        onPress={onBack}
+      />
+      <IconButton
+        variant="glass"
+        icon="flip"
+        accessibilityLabel="Flip camera"
+        onPress={onToggleFacing}
+      />
     </View>
   );
 }

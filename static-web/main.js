@@ -2,13 +2,13 @@ const CONFIG = {
   DEFAULT_PEOPLE_COUNT: 1,
   MIN_PEOPLE_COUNT: 1,
   PRECISION: 2,
-  NOTIFICATION_DURATION: 2000,
-  COLORS: {
-    SELECTED: "#059669",
-    UNSELECTED: "#6b7280",
-    TEXT_DARK: "#065f46",
-  },
+  MAX_ITEMS: 100,
+  MAX_NAME_LENGTH: 80,
+  MAX_QUANTITY: 99,
 };
+
+// A tax percentage like "14%" or "12.5%".
+const TAX_PERCENT_PATTERN = /^\d{1,3}(\.\d{1,2})?%$/;
 
 let receiptData = [];
 let receiptTax = null; // Always percentage string like "14%"
@@ -17,8 +17,6 @@ let numberOfPeopleForFixedService = CONFIG.DEFAULT_PEOPLE_COUNT;
 
 const peopleInputContainer = document.getElementById("people-input-container");
 const numberOfPeopleInput = document.getElementById("number-of-people");
-const overallSummaryDiv = document.getElementById("overall-summary");
-const userTotalDiv = document.getElementById("user-total");
 const receiptItemsContainer = document.getElementById(
   "receipt-items-container"
 );
@@ -30,148 +28,134 @@ function formatAmount(amount) {
   return amount.toFixed(CONFIG.PRECISION);
 }
 
-// Helper function to determine if a number is approximately a percentage of a subtotal
-function isApproximatelyPercentage(
-  amount,
-  subtotal,
-  percentage,
-  tolerance = 0.01
-) {
-  if (subtotal === 0) return false;
-  const expectedAmount = (subtotal * percentage) / 100;
-  const difference = Math.abs(amount - expectedAmount);
-  const relativeError = difference / expectedAmount;
-  return relativeError <= tolerance;
+function formatMoney(amount) {
+  return `$${formatAmount(amount)}`;
 }
 
-// Helper function to ensure tax is always a percentage string (only if tax exists)
-function normalizeTax(taxValue, subtotal) {
-  if (taxValue === null || taxValue === undefined) {
-    return null; // No tax
+function setText(id, text) {
+  const element = document.getElementById(id);
+  if (element) {
+    element.textContent = text;
   }
-
-  if (typeof taxValue === "string" && taxValue.includes("%")) {
-    return taxValue; // Already a percentage
-  }
-
-  if (typeof taxValue === "number" && subtotal > 0) {
-    // Convert number to percentage by calculating percentage from subtotal
-    const percentage = (taxValue / subtotal) * 100;
-    return `${percentage.toFixed(1)}%`;
-  }
-
-  return null; // No valid tax
 }
 
-function createReceiptTile(item, index) {
-  const tile = document.createElement("div");
-  tile.className = "receipt-container";
-  tile.dataset.index = index;
-  tile.dataset.itemId = item.id;
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+  if (text !== undefined) {
+    element.textContent = text;
+  }
+  return element;
+}
 
-  const checkboxContainer = document.createElement("div");
-  checkboxContainer.className = "receipt-checkbox";
-  const checkbox = document.createElement("input");
+function createStepperButton(label, ariaLabel, onPress) {
+  const button = createElement("button", "stepper__button", label);
+  button.type = "button";
+  button.disabled = true;
+  button.setAttribute("aria-label", ariaLabel);
+  button.addEventListener("click", (event) => {
+    // The row is a <label>: keep the click from also toggling the checkbox.
+    event.preventDefault();
+    onPress();
+  });
+  return button;
+}
+
+function changePeopleCount(index, delta) {
+  const countDisplay = document.getElementById(`people-count-${index}`);
+  const currentCount = parseInt(countDisplay.textContent || "1", 10);
+  const nextCount = currentCount + delta;
+  if (nextCount < CONFIG.MIN_PEOPLE_COUNT) {
+    return;
+  }
+  countDisplay.textContent = nextCount.toString();
+  calculateUserTotal();
+}
+
+// One receipt row: checkbox | name + caption | people stepper | your part.
+function createItemRow(item, index) {
+  const row = createElement("label", "item");
+  row.dataset.index = index;
+
+  const checkbox = createElement("input", "item__check");
   checkbox.type = "checkbox";
   checkbox.id = `item-${index}`;
   checkbox.dataset.unitPrice = item.price;
   checkbox.dataset.quantity = item.quantity;
   checkbox.addEventListener("change", calculateUserTotal);
-  checkbox.addEventListener("click", (event) => event.stopPropagation());
-  checkboxContainer.appendChild(checkbox);
 
-  const header = document.createElement("div");
-  header.className = "receipt-header";
-  header.textContent = `${item.name} (Qty: ${item.quantity})`;
+  const info = createElement("span", "item__info");
+  info.append(
+    createElement("span", "item__name", item.name),
+    createElement("span", "item__caption")
+  );
 
-  const priceDisplay = document.createElement("div");
-  priceDisplay.className = "receipt-price";
-  priceDisplay.textContent = formatAmount(item.price * item.quantity);
+  const stepper = createElement("span", "stepper");
+  const countDisplay = createElement(
+    "span",
+    "stepper__count",
+    CONFIG.DEFAULT_PEOPLE_COUNT.toString()
+  );
+  countDisplay.id = `people-count-${index}`;
+  stepper.append(
+    createStepperButton("−", `Fewer people sharing ${item.name}`, () =>
+      changePeopleCount(index, -1)
+    ),
+    countDisplay,
+    createStepperButton("+", `More people sharing ${item.name}`, () =>
+      changePeopleCount(index, 1)
+    )
+  );
 
-  const peopleContainer = document.createElement("div");
-  peopleContainer.className = "receipt-people";
-
-  const minusBtn = document.createElement("button");
-  minusBtn.type = "button";
-  minusBtn.className = "people-btn minus-btn";
-  minusBtn.textContent = "-";
-  minusBtn.dataset.index = index;
-  minusBtn.addEventListener("click", (event) => {
-    event.stopPropagation();
-    let currentCount = parseInt(
-      document.getElementById(`people-count-${index}`).textContent || "1"
-    );
-    if (currentCount > CONFIG.MIN_PEOPLE_COUNT) {
-      currentCount--;
-      document.getElementById(`people-count-${index}`).textContent =
-        currentCount.toString();
-      calculateUserTotal();
-    }
-  });
-
-  const peopleCountDisplay = document.createElement("span");
-  peopleCountDisplay.className = "people-count-display";
-  peopleCountDisplay.id = `people-count-${index}`;
-  peopleCountDisplay.textContent = CONFIG.DEFAULT_PEOPLE_COUNT.toString();
-
-  const plusBtn = document.createElement("button");
-  plusBtn.type = "button";
-  plusBtn.className = "people-btn plus-btn";
-  plusBtn.textContent = "+";
-  plusBtn.dataset.index = index;
-  plusBtn.addEventListener("click", (event) => {
-    event.stopPropagation();
-    let currentCount = parseInt(
-      document.getElementById(`people-count-${index}`).textContent || "1"
-    );
-    currentCount++;
-    document.getElementById(`people-count-${index}`).textContent =
-      currentCount.toString();
-    calculateUserTotal();
-  });
-
-  peopleContainer.appendChild(minusBtn);
-  peopleContainer.appendChild(peopleCountDisplay);
-  peopleContainer.appendChild(plusBtn);
-
-  const userShareDisplay = document.createElement("div");
-  userShareDisplay.className = "receipt-user-share";
+  const userShareDisplay = createElement("span", "item__part num");
   userShareDisplay.id = `share-${index}`;
-  userShareDisplay.textContent = "0.00";
 
-  tile.appendChild(checkboxContainer);
-  tile.appendChild(header);
-  tile.appendChild(priceDisplay);
-  tile.appendChild(peopleContainer);
-  tile.appendChild(userShareDisplay);
+  row.append(checkbox, info, stepper, userShareDisplay);
+  return row;
+}
 
-  tile.addEventListener("click", function () {
-    const chk = this.querySelector('.receipt-checkbox input[type="checkbox"]');
-    if (chk) {
-      chk.checked = !chk.checked;
-      calculateUserTotal();
-    }
-  });
-
-  return tile;
+function describeItem(item, peopleSharing) {
+  const price =
+    item.quantity > 1
+      ? `${item.quantity} × ${formatMoney(item.price)}`
+      : formatMoney(item.price);
+  return peopleSharing > 1 ? `${price} · split ${peopleSharing} ways` : price;
 }
 
 function displayReceiptItems(items) {
   if (!receiptItemsContainer) {
     return;
   }
-  receiptItemsContainer.innerHTML = "";
+  receiptItemsContainer.replaceChildren();
 
   if (!items || items.length === 0) {
-    receiptItemsContainer.innerHTML =
-      '<p class="no-items-message">No items to display. Share a receipt from the app!</p>';
+    receiptItemsContainer.append(
+      createElement(
+        "p",
+        "receipt__empty",
+        "No items here yet. Ask whoever paid to send the link again."
+      )
+    );
     return;
   }
 
   items.forEach((item, index) => {
-    const tile = createReceiptTile(item, index);
-    receiptItemsContainer.appendChild(tile);
+    receiptItemsContainer.append(createItemRow(item, index));
   });
+}
+
+function renderItemRow(row, item, peopleSharing, checked, share) {
+  row.querySelector(".item__caption").textContent = describeItem(
+    item,
+    peopleSharing
+  );
+  row.querySelectorAll(".stepper__button").forEach((button) => {
+    button.disabled = !checked;
+  });
+
+  const shareElement = row.querySelector(".item__part");
+  shareElement.textContent = checked ? formatMoney(share) : "—";
+  shareElement.classList.toggle("item__part--empty", !checked);
 }
 
 function calculateUserTotal() {
@@ -184,51 +168,44 @@ function calculateUserTotal() {
     const peopleCountForItemDisplay = document.getElementById(
       `people-count-${index}`
     );
-    const shareElement = document.getElementById(`share-${index}`);
+    if (!checkbox || !peopleCountForItemDisplay) {
+      return;
+    }
 
-    if (checkbox && peopleCountForItemDisplay && shareElement) {
-      const unitPrice = parseFloat(checkbox.dataset.unitPrice);
-      const quantity = parseInt(checkbox.dataset.quantity, 10);
-      const itemTotalPrice = unitPrice * quantity;
+    const unitPrice = parseFloat(checkbox.dataset.unitPrice);
+    const quantity = parseInt(checkbox.dataset.quantity, 10);
+    const itemTotalPrice = unitPrice * quantity;
 
-      if (isNaN(unitPrice) || isNaN(quantity)) {
-        shareElement.textContent = "Error";
-        return;
-      }
+    const peopleSharingThisItem =
+      parseInt(peopleCountForItemDisplay.textContent || "1", 10) || 1;
+    const pricePerSharerForItem = itemTotalPrice / peopleSharingThisItem;
 
-      const peopleSharingThisItem =
-        parseInt(peopleCountForItemDisplay.textContent || "1") || 1;
-      const pricePerSharerForItem = itemTotalPrice / peopleSharingThisItem;
+    let itemTax = 0;
 
-      let itemTax = 0;
-
-      // Calculate tax - always percentage applied to this person's items
-      if (
-        receiptTax !== null &&
-        typeof receiptTax === "string" &&
-        receiptTax.includes("%")
-      ) {
-        const taxPercentage = parseFloat(receiptTax) / 100;
-        if (!isNaN(taxPercentage)) {
-          itemTax = pricePerSharerForItem * taxPercentage;
-        }
-      }
-
-      const userShareForItemDisplay = pricePerSharerForItem + itemTax;
-
-      if (checkbox.checked) {
-        shareElement.textContent = formatAmount(userShareForItemDisplay);
-        shareElement.style.color = CONFIG.COLORS.SELECTED;
-        shareElement.style.fontWeight = "bold";
-
-        currentUserSubtotal += pricePerSharerForItem;
-        currentUserTotalTax += itemTax;
-      } else {
-        shareElement.textContent = formatAmount(0);
-        shareElement.style.color = CONFIG.COLORS.UNSELECTED;
-        shareElement.style.fontWeight = "normal";
+    // Calculate tax - always percentage applied to this person's items
+    if (
+      receiptTax !== null &&
+      typeof receiptTax === "string" &&
+      receiptTax.includes("%")
+    ) {
+      const taxPercentage = parseFloat(receiptTax) / 100;
+      if (!isNaN(taxPercentage)) {
+        itemTax = pricePerSharerForItem * taxPercentage;
       }
     }
+
+    if (checkbox.checked) {
+      currentUserSubtotal += pricePerSharerForItem;
+      currentUserTotalTax += itemTax;
+    }
+
+    renderItemRow(
+      checkbox.closest(".item"),
+      itemData,
+      peopleSharingThisItem,
+      checkbox.checked,
+      pricePerSharerForItem + itemTax
+    );
   });
 
   // Service charge is always fixed amount divided equally
@@ -255,43 +232,28 @@ function calculateUserTotal() {
   );
 }
 
+// Your share ticket: the total plus one "Items · Tax · Service" line.
 function updateTotalDisplay(total, subtotal, tax, fixedServicePortion) {
-  if (userTotalDiv) {
-    let breakdownHtml = `<p class="summary-item">Subtotal: <span class="amount">${formatAmount(
-      subtotal
-    )}</span></p>`;
-    if (tax > 0) {
-      breakdownHtml += `<p class="summary-item">Tax: <span class="amount">${formatAmount(
-        tax
-      )}</span></p>`;
-    }
-    if (fixedServicePortion > 0) {
-      breakdownHtml += `<p class="summary-item">Service (Fixed Portion): <span class="amount">${formatAmount(
-        fixedServicePortion
-      )}</span></p>`;
-    }
-
-    userTotalDiv.innerHTML = `
-      <h3 class="summary-title">💰 Your Share</h3>
-      <div class="summary-total">${formatAmount(total)}</div>
-
-    `;
+  const parts = [`Items ${formatMoney(subtotal)}`];
+  if (receiptTax !== null) {
+    parts.push(`Tax ${formatMoney(tax)}`);
   }
+  if (receiptServiceCharge > 0) {
+    parts.push(`Service ${formatMoney(fixedServicePortion)}`);
+  }
+
+  setText("user-total-amount", formatAmount(total));
+  setText("user-total-breakdown", parts.join(" · "));
 }
 
 function updateOverallSummary() {
-  if (!overallSummaryDiv) {
-    return;
-  }
-
   const overallSubtotal = receiptData.reduce(
     (acc, item) => acc + item.price * item.quantity,
     0
   );
   let overallTaxAmount = 0;
   let overallServiceAmount = 0;
-  let serviceDisplayText = "Service:";
-  let taxDisplayText = "Tax:";
+  let taxLabel = "Tax";
 
   // Calculate tax amount - always percentage
   if (
@@ -302,170 +264,82 @@ function updateOverallSummary() {
     const taxPercentage = parseFloat(receiptTax) / 100;
     if (!isNaN(taxPercentage)) {
       overallTaxAmount = overallSubtotal * taxPercentage;
-      taxDisplayText = `Tax (${receiptTax}):`;
+      taxLabel = `Tax (${receiptTax})`;
     }
   }
 
   // Calculate service amount - always fixed amount
   if (receiptServiceCharge && typeof receiptServiceCharge === "number") {
     overallServiceAmount = receiptServiceCharge;
-    serviceDisplayText = `Service (Fixed Amount):`;
   }
 
   const overallGrandTotal =
     overallSubtotal + overallTaxAmount + overallServiceAmount;
 
-  overallSummaryDiv.innerHTML = `
-    <h3 class="summary-title">🧾 Full Receipt Summary</h3>
-    <div class="summary-item-container">
-        <p class="summary-item">Items Subtotal: <span class="amount">${formatAmount(
-          overallSubtotal
-        )}</span></p>
-        <p class="summary-item">${taxDisplayText} <span class="amount">${formatAmount(
-    overallTaxAmount
-  )}</span></p>
-        <p class="summary-item">${serviceDisplayText} <span class="amount">${formatAmount(
-    overallServiceAmount
-  )}</span></p>
-        <hr class="summary-divider">
-        <p class="summary-item total-grand">Grand Total: <span class="amount total-grand">${formatAmount(
-          overallGrandTotal
-        )}</span></p>
-    </div>
-  `;
+  setText("bill-subtotal", formatMoney(overallSubtotal));
+  setText("bill-tax-label", taxLabel);
+  setText("bill-tax", formatMoney(overallTaxAmount));
+  setText("bill-service", formatMoney(overallServiceAmount));
+  setText("bill-total", formatMoney(overallGrandTotal));
 }
 
-function parseURLParameters() {
-  let itemsFromUrl = [];
-  let taxFromUrl = null;
-  let serviceFromUrl = null;
-
+// The share link carries the receipt as JSON in the hash. Anyone can edit a
+// link, so every field is checked here and anything odd is dropped.
+function readShareData() {
   const hash = window.location.hash;
-  if (hash && hash.startsWith("#data=")) {
-    const encodedData = hash.substring(6);
-    try {
-      const decodedData = decodeURIComponent(encodedData);
-      const parsedDataObject = JSON.parse(decodedData);
-
-      if (parsedDataObject && typeof parsedDataObject === "object") {
-        if (Array.isArray(parsedDataObject.items)) {
-          itemsFromUrl = parsedDataObject.items.map((item) => ({
-            name: item.name || "Unnamed Item",
-            price: parseFloat(item.price) || 0,
-            quantity: parseInt(item.quantity, 10) || 1,
-            id: item.id || `item-${Math.random().toString(36).substr(2, 9)}`,
-          }));
-        }
-        if (parsedDataObject.tax !== undefined) {
-          taxFromUrl = parsedDataObject.tax;
-        }
-        if (parsedDataObject.service !== undefined) {
-          serviceFromUrl = parsedDataObject.service;
-        }
-      }
-    } catch (error) {
-      console.error("Error parsing data from URL hash:", error);
-    }
+  if (!hash.startsWith("#data=")) {
+    return {};
   }
-
-  if (itemsFromUrl.length === 0) {
-    const params = new URLSearchParams(window.location.search);
-    const itemsParam = params.get("items");
-    const taxParam = params.get("tax");
-    const serviceParam = params.get("service");
-
-    if (itemsParam) {
-      try {
-        const parsedItemsQuery = JSON.parse(decodeURIComponent(itemsParam));
-        if (Array.isArray(parsedItemsQuery)) {
-          itemsFromUrl = parsedItemsQuery.map((item) => ({
-            name: item.name || "Unnamed Item",
-            price: parseFloat(item.price) || 0,
-            quantity: parseInt(item.quantity, 10) || 1,
-            id: item.id || `item-${Math.random().toString(36).substr(2, 9)}`,
-          }));
-        }
-      } catch (error) {
-        console.error("Error parsing items from URL query parameters:", error);
-      }
-    }
-    if (taxFromUrl === null && taxParam !== null) {
-      if (taxParam.includes("%")) {
-        taxFromUrl = taxParam; // Keep as percentage string
-      } else {
-        const numericTax = parseFloat(taxParam);
-        if (!isNaN(numericTax)) {
-          taxFromUrl = numericTax;
-        } else {
-          taxFromUrl = null;
-        }
-      }
-    }
-    if (serviceFromUrl === null && serviceParam !== null) {
-      const fixedServiceQuery = parseFloat(serviceParam);
-      if (serviceParam.includes("%")) {
-        serviceFromUrl = serviceParam;
-      } else if (!isNaN(fixedServiceQuery)) {
-        serviceFromUrl = fixedServiceQuery;
-      } else {
-        serviceFromUrl = null;
-      }
-    }
+  try {
+    const data = JSON.parse(decodeURIComponent(hash.slice(6)));
+    return data && typeof data === "object" ? data : {};
+  } catch (error) {
+    console.error("Could not read the shared receipt:", error);
+    return {};
   }
+}
 
-  receiptData = itemsFromUrl;
-
-  const currentOverallSubtotal = receiptData.reduce(
-    (acc, item) => acc + item.price * item.quantity,
-    0
-  );
-
-  // Handle tax - normalize to percentage when appropriate
-  // Handle tax - only if actually found (no defaults)
-  if (taxFromUrl !== null) {
-    if (typeof taxFromUrl === "string" && taxFromUrl.includes("%")) {
-      // Tax is already a percentage string like "14%"
-      receiptTax = taxFromUrl;
-    } else if (!isNaN(parseFloat(taxFromUrl))) {
-      // Tax is a numeric value - convert to percentage based on subtotal
-      const numericTax = parseFloat(taxFromUrl);
-      receiptTax = normalizeTax(numericTax, currentOverallSubtotal);
-    } else {
-      receiptTax = null;
-    }
-  } else {
-    // No tax provided - don't default to anything
-    receiptTax = null;
+function sanitizeItem(item) {
+  if (!item || typeof item !== "object") {
+    return null;
   }
+  const { name, price, quantity } = item;
+  if (!Number.isFinite(price) || price < 0) {
+    return null;
+  }
+  const validQuantity =
+    Number.isInteger(quantity) && quantity >= 1 && quantity <= CONFIG.MAX_QUANTITY;
+  return {
+    name: String(name ?? "").trim().slice(0, CONFIG.MAX_NAME_LENGTH) || "Item",
+    price,
+    quantity: validQuantity ? quantity : 1,
+  };
+}
 
-  // Handle service - always treat as fixed amount (convert percentage to dollar amount if needed)
-  if (serviceFromUrl !== null) {
-    let fixedService;
-    if (typeof serviceFromUrl === "string" && serviceFromUrl.includes("%")) {
-      // Convert percentage to fixed amount based on subtotal
-      const percentage = parseFloat(serviceFromUrl.replace("%", "")) / 100;
-      if (!isNaN(percentage)) {
-        fixedService = currentOverallSubtotal * percentage;
-      } else {
-        fixedService = 0;
-      }
-    } else {
-      fixedService = parseFloat(serviceFromUrl.toString());
-    }
+// Tax is a percentage string ("14%", at most 100%) or an amount, which is
+// turned into a percentage of the subtotal.
+function sanitizeTax(tax, subtotal) {
+  if (typeof tax === "string") {
+    return TAX_PERCENT_PATTERN.test(tax) && parseFloat(tax) <= 100 ? tax : null;
+  }
+  if (Number.isFinite(tax) && tax >= 0 && subtotal > 0) {
+    return `${((tax / subtotal) * 100).toFixed(1)}%`;
+  }
+  return null;
+}
 
-    if (!isNaN(fixedService) && fixedService >= 0) {
-      receiptServiceCharge = fixedService;
-      if (peopleInputContainer && fixedService > 0)
-        peopleInputContainer.style.display = "block";
-      else if (peopleInputContainer)
-        peopleInputContainer.style.display = "none";
-    } else {
-      receiptServiceCharge = null;
-      if (peopleInputContainer) peopleInputContainer.style.display = "none";
-    }
-  } else {
-    receiptServiceCharge = null;
-    if (peopleInputContainer) peopleInputContainer.style.display = "none";
+function loadReceipt() {
+  const data = readShareData();
+  const items = Array.isArray(data.items) ? data.items.slice(0, CONFIG.MAX_ITEMS) : [];
+  receiptData = items.map(sanitizeItem).filter(Boolean);
+
+  const subtotal = receiptData.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  receiptTax = sanitizeTax(data.tax, subtotal);
+  // Service is a fixed amount split equally.
+  receiptServiceCharge =
+    Number.isFinite(data.service) && data.service >= 0 ? data.service : null;
+  if (peopleInputContainer) {
+    peopleInputContainer.hidden = !(receiptServiceCharge > 0);
   }
 
   displayReceiptItems(receiptData);
@@ -473,45 +347,24 @@ function parseURLParameters() {
   updateOverallSummary();
 }
 
-function addQuickActionListeners() {
-  const selectAllBtn = document.getElementById("select-all-btn");
-  if (selectAllBtn) {
-    selectAllBtn.addEventListener("click", () => {
-      const allItemCheckboxes = document.querySelectorAll(
-        '.receipt-checkbox input[type="checkbox"]'
-      );
-      allItemCheckboxes.forEach((checkbox) => (checkbox.checked = true));
-      calculateUserTotal();
-    });
-  }
-
-  const clearAllBtn = document.getElementById("clear-all-btn");
-  if (clearAllBtn) {
-    clearAllBtn.addEventListener("click", () => {
-      const allItemCheckboxes = document.querySelectorAll(
-        '.receipt-checkbox input[type="checkbox"]'
-      );
-      allItemCheckboxes.forEach((checkbox) => (checkbox.checked = false));
-      calculateUserTotal();
-    });
-  }
+function setAllItemsChecked(checked) {
+  document.querySelectorAll(".item__check").forEach((checkbox) => {
+    checkbox.checked = checked;
+  });
+  calculateUserTotal();
 }
 
-function showNotification(message) {
-  const notification = document.createElement("div");
-  notification.className = "notification show";
-  notification.textContent = message;
-  document.body.appendChild(notification);
-  setTimeout(() => {
-    notification.classList.remove("show");
-    setTimeout(() => {
-      document.body.removeChild(notification);
-    }, 300);
-  }, CONFIG.NOTIFICATION_DURATION);
+function addQuickActionListeners() {
+  document
+    .getElementById("select-all-btn")
+    ?.addEventListener("click", () => setAllItemsChecked(true));
+  document
+    .getElementById("clear-all-btn")
+    ?.addEventListener("click", () => setAllItemsChecked(false));
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  parseURLParameters();
+  loadReceipt();
   addQuickActionListeners();
   if (numberOfPeopleInput) {
     numberOfPeopleInput.addEventListener("input", () => {

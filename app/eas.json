@@ -15,6 +15,9 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://cash-splitter-v2.vercel.app"
       }
     },
     "production": {
@@ -27,7 +30,7 @@
         "disabled": false
       },
       "env": {
-        "NODE_ENV": "production"
+        "EXPO_PUBLIC_API_URL": "https://cash-splitter-v2.vercel.app"
       }
     }
   },

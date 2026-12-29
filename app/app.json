@@ -9,14 +9,17 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/appIcon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#E4572E"
       },
       "package": "com.anonymous.cashsplitterv2",
-      "permissions": [
-        "android.permission.CAMERA",
+      "permissions": ["android.permission.CAMERA"],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
         "android.permission.READ_MEDIA_IMAGES",
-        "android.permission.READ_EXTERNAL_STORAGE"
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
     "plugins": [
@@ -27,22 +30,27 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#FBF5EC",
+          "dark": {
+            "backgroundColor": "#17120F"
+          }
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow cash-splitter-v2 to access your camera to scan receipts"
+          "cameraPermission": "Cash Splitter uses your camera to scan receipts.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow cash-splitter-v2 to access your photo library to select receipt images"
+          "photosPermission": "Cash Splitter opens your photos so you can pick a receipt.",
+          "microphonePermission": false
         }
       ],
-      "expo-secure-store",
       "expo-font"
     ],
     "experiments": {

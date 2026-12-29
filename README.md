@@ -1,95 +1,107 @@
-# Cash Splitter V2
+# Cash Splitter
 
-A mobile application designed to make splitting bills easier and faster by scanning receipts and generating shareable expense links.
+Split any bill in under a minute. Snap the receipt, check the items, and send one link. Friends tick what they had and see exactly what they owe.
 
-## Live Demo
+**Website:** [cash-splitter-v22.netlify.app](https://cash-splitter-v22.netlify.app/)
 
-Check out the live landing page for the project:
+## How it works
 
-**[https://cash-splitter-v22.netlify.app/](https://cash-splitter-v22.netlify.app/)**
+1. **Snap the receipt.** Take a photo or pick one from your gallery.
+2. **Items appear.** AI reads every item, price, tax and service charge.
+3. **Fix anything.** Edit, add or remove items before you share.
+4. **Send one link.** Friends open it in any browser, tick their items and see their share.
 
-## Architecture
+## What's in this repo
 
-The project is built with a modern, decoupled architecture:
+| Folder | What it is |
+| --- | --- |
+| `app/` | The mobile app (Expo SDK 58, React Native, TypeScript, NativeWind). |
+| `api/` | The receipt API, a Vercel function that sends the photo to Google Gemini and returns the items. |
+| `scripts/` | A local dev server for the API. |
+| `static-web/` | The page friends open from the share link. Plain HTML, CSS and JS. |
+| `landing-page/` | The marketing site with the Android download. |
 
-- **Mobile Application (`/app`):** A cross-platform mobile app built with React Native and Expo. It handles all the core functionality, including receipt scanning, item management, and expense calculation.
-- **Landing Page (`/landing-page`):** A static marketing and download page built with vanilla HTML, CSS, and JavaScript. It is deployed separately on Netlify and provides project information and a link to download the APK.
+The AI key lives only on the server. The app never sees it.
 
-## How It Works
+## Free AI
 
-Cash-Splitter V2 helps you and your friends or family share costs fairly.
+Receipt reading uses the **free tier of the Gemini API**. No billing account or card is needed.
 
-1.  **Scan Receipt:** Take a picture of your receipt, and the app will use an LLM to read the items and amounts for you.
-2.  **Review Items:** Manually edit or delete any inaccurate items to ensure the bill is correct.
-3.  **Generate Link:** Get a shareable link that opens a static webpage, allowing friends to see and calculate their individual shares.
+- The server tries the cheapest models first:
+  1. `gemma-4-26b-a4b-it`: free-only (there is no paid tier, so it never bills), the biggest free quota (about 30 requests a minute, 14,400 a day).
+  2. `gemini-3.5-flash-lite`: free tier, fast and reliable. Used when Gemma is busy.
+  3. `gemini-3.1-flash-lite`: free tier, a last resort.
+- Change the order with `GEMINI_MODELS` in `.env`.
+- Free tier limits are per Google Cloud project and reset daily. If you hit them, the app asks the user to wait a minute.
+- On the free tier, Google may use requests to improve its products. Don't scan anything private.
 
-The goal is to make splitting bills clear and simple for everyone involved.
+## Run it locally
 
-## Tech Stack
+You need Node.js 22.13+ (or 24.3+) and a free Gemini API key.
 
-- **Frontend (Mobile App):**
-  - **React Native:** A framework for building native mobile apps using JavaScript and React.
-  - **Expo:** A platform and set of tools built around React Native to simplify development, building, and deploying apps.
-  - **TypeScript:** A superset of JavaScript that adds static typing for more robust code.
-  - **NativeWind:** A utility-first styling solution for React Native, using Tailwind CSS principles.
-  - **React Navigation:** For handling navigation between different screens in the app.
-- **LLM for Receipt Scanning:**
-  - The application uses Google's Gemini Pro model to parse receipt images.
+**1. Get a key.** Go to [Google AI Studio → API keys](https://aistudio.google.com/apikey), sign in and click **Create API key**.
 
-## Project Structure (Inside `app/`)
+**2. Start the API** (repo root):
 
-Feature-based layout (same pattern as TJM Companion Expo apps):
+```bash
+npm install
+cp .env.example .env   # then paste your key after GEMINI_API_KEY=
+npm run dev            # http://localhost:3000/api/parse-receipt
+```
 
-- `src/app/`: Thin Expo Router routes that compose feature screens
-- `src/features/`: Domain slices (`home`, `camera`, `preview`, `edit-items`, `share`) with `screens/`, `components/`, `hooks/`, and barrel `index.ts`
-- `src/components/`: Shared UI primitives
-- `src/lib/`: Cross-feature code (`receipt` context/service/types, `constants`, `utils`, theme hooks)
-- `assets/`: Images and static files
+**3. Start the app** (in a second terminal):
 
-## Getting Started
-1.  **Prerequisites:**
-    - Node.js (LTS version recommended)
-    - npm or Yarn (package managers for JavaScript)
-    - Expo Go app on your iOS or Android device (for testing) or an Android Emulator/iOS Simulator.
-    - Git (for version control)
+```bash
+cd app
+npm install
+npm start
+```
 
-2.  **Clone the Repository:**
+Open it in a development build, an emulator or the web (`w`). In development the app finds the API on the same computer automatically. Your phone and computer need to be on the same Wi-Fi.
 
-    ```bash
-    git clone <repository-url>
-    cd cash-splitter-v2/app
-    ```
+**Tests and checks:**
 
-3.  **Install Dependencies:**
+```bash
+npm test              # API parser tests (repo root)
+npm run typecheck     # API types (repo root)
+cd app && npx tsc --noEmit && npm run lint
+```
 
-    ```bash
-    npm install
-    # OR
-    yarn install
-    ```
+## Deploy
 
-4.  **Run the Application:**
-    ```bash
-    npm start
-    # OR
-    yarn start
-    ```
-    This will start the Metro Bundler. You can then scan the QR code with the Expo Go app on your phone or run it on an emulator/simulator.
+Every merge to `main` deploys on its own. Each site only rebuilds when its folder changes.
 
-## How to Contribute
+| Part | Host | Setup (once) |
+| --- | --- | --- |
+| API (`api/`) | Vercel | Import the repo with the root as the project root. Add `GEMINI_API_KEY` in *Settings → Environment Variables*. Config: `vercel.json`, `.vercelignore`. |
+| Share page (`static-web/`) | Netlify | Link the repo, base directory `static-web`. Config: `static-web/netlify.toml`. |
+| Landing page (`landing-page/`) | Netlify | Link the repo, base directory `landing-page`. Netlify rebuilds `tailwind.css`. Config: `landing-page/netlify.toml`. |
 
-We welcome contributions from the developer community! Here are a few ways you can help improve Cash Splitter V2:
+**App:** preview and production builds use the `EXPO_PUBLIC_API_URL` set in `app/eas.json`. If the API moves, change it there. To build:
 
-- **iOS Deployment:** The application is currently built for Android. A major contribution would be to set up the build and deployment process for iOS, making the app available on the Apple App Store.
-- **Multi-Image Capture:** Enhance the receipt scanning feature to allow users to capture and process multiple images for long receipts. This would involve updating the camera interface and the logic for sending images to the LLM.
+```bash
+cd app
+npm run build:android
+```
 
-If you are interested in contributing, please fork the repository and submit a pull request with your changes.
+If the share page moves, update `WEB_SHARING.BASE_URL` in `app/src/lib/constants/app-constants.ts`.
 
-## Available Scripts
+## App structure
 
-In the `app/` directory, you can run several scripts:
+- `app/src/app/`: thin Expo Router routes
+- `app/src/features/`: one folder per screen (`home`, `camera`, `preview`, `edit-items`, `share`)
+- `app/src/components/`: shared UI pieces
+- `app/src/lib/`: receipt state, the API client, constants and helpers
 
-- `npm start` or `yarn start`: Starts the development server with Metro Bundler.
-- `npm run android` or `yarn android`: Builds the app and runs it on an Android emulator or connected device.
-- `npm run ios` or `yarn ios`: Builds the app and runs it on an iOS simulator or connected device (requires macOS).
-- `npm run web` or `yarn web`: Runs the app in a web browser (if web support is configured).
+## Contributing
+
+Pull requests are welcome. Good first ideas:
+
+- **iOS builds.** The app ships for Android today.
+- **Long receipts.** Let people take more than one photo for a single bill.
+
+Fork the repo, make your change and open a pull request.
+
+## License
+
+[MIT](LICENSE)

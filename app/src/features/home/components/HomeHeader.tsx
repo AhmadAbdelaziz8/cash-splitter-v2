@@ -1,27 +1,24 @@
-import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
+import { AppText, Icon } from "@/components/ui";
+import { useThemeColors } from "@/theme";
 
-interface HomeHeaderProps {
-  storedApiKey: string | null;
-  onSettingsPress: () => void;
-}
+export function HomeHeader() {
+  const colors = useThemeColors();
 
-export default function HomeHeader({
-  storedApiKey,
-  onSettingsPress,
-}: HomeHeaderProps) {
   return (
-    <View className="flex-row justify-between items-center mb-5">
-      <Text className="text-4xl font-bold text-slate-800">Cash Splitter</Text>
-      {storedApiKey && (
-        <TouchableOpacity
-          className="p-4 rounded-3xl bg-slate-200 active:bg-slate-300 shadow-md"
-          onPress={onSettingsPress}
-        >
-          <Ionicons name="settings-outline" size={24} color="#3b82f6" />
-        </TouchableOpacity>
-      )}
+    <View className="flex-row items-center gap-3">
+      <View className="h-9 w-9 items-center justify-center rounded-tile-sm bg-brand">
+        <Icon name="receipt" size={20} color={colors.cream} />
+      </View>
+      <AppText
+        variant="display"
+        accessibilityRole="header"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        className="flex-1"
+      >
+        Cash Splitter
+      </AppText>
     </View>
   );
 }
