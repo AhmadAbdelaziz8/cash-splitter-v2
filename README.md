@@ -2,7 +2,7 @@
 
 Split any bill in under a minute. Snap the receipt, check the items, and send one link. Friends tick what they had and see exactly what they owe.
 
-**Website:** [cash-splitter-v22.netlify.app](https://cash-splitter-v22.netlify.app/)
+**Website:** [cash-splitter-app.vercel.app](https://cash-splitter-app.vercel.app/)
 
 ## How it works
 
@@ -74,8 +74,8 @@ Every merge to `main` deploys on its own. Vercel always rebuilds (about 20 secon
 | Part | Host | Setup (once) |
 | --- | --- | --- |
 | API (`api/`) and share page (`static-web/`) | Vercel, one project | Import the repo with the root as the project root. Add `GEMINI_API_KEY` in *Settings → Environment Variables*. The page is at `/`, the API at `/api/parse-receipt`. Config: `vercel.json`, `.vercelignore`. |
-| Share page, old address | Netlify | Keeps links made by older app versions working. Base directory `static-web`. Config: `static-web/netlify.toml`, `static-web/_headers`. |
-| Landing page (`landing-page/`) | Netlify | Link the repo, base directory `landing-page`. Netlify rebuilds `tailwind.css`. Config: `landing-page/netlify.toml`. |
+| Landing page (`landing-page/`) | Vercel, second project | Import the repo again with the root directory `landing-page`. Vercel rebuilds `tailwind.css`. Config: `landing-page/vercel.json`. |
+| Old addresses of both pages | Netlify | Keep earlier links working. Base directories `static-web` and `landing-page`. Config: `netlify.toml` and `_headers` in each folder. |
 
 **App:** preview and production builds use the `EXPO_PUBLIC_API_URL` set in `app/eas.json`. If the API moves, change it there. To build:
 
