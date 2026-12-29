@@ -1,23 +1,21 @@
-import { BricolageGrotesque_700Bold } from "@expo-google-fonts/bricolage-grotesque/700Bold";
-import { BricolageGrotesque_800ExtraBold } from "@expo-google-fonts/bricolage-grotesque/800ExtraBold";
-import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
-import { PlusJakartaSans_500Medium } from "@expo-google-fonts/plus-jakarta-sans/500Medium";
-import { PlusJakartaSans_600SemiBold } from "@expo-google-fonts/plus-jakarta-sans/600SemiBold";
-import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
+import { Gabarito_500Medium } from "@expo-google-fonts/gabarito/500Medium";
+import { Gabarito_700Bold } from "@expo-google-fonts/gabarito/700Bold";
+import { Gabarito_900Black } from "@expo-google-fonts/gabarito/900Black";
 import { useFonts } from "expo-font";
 
-/** Keys are the family names used in typography.js. */
-const FONTS = {
-  BricolageGrotesque_700Bold,
-  BricolageGrotesque_800ExtraBold,
-  PlusJakartaSans_400Regular,
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_700Bold,
-};
+/** Android ignores fontWeight on custom fonts, so each weight is its own family. */
+export const FONTS = {
+  medium: "Gabarito_500Medium",
+  bold: "Gabarito_700Bold",
+  black: "Gabarito_900Black",
+} as const;
 
-/** True once the fonts are loaded, or failed to load (the app then falls back to system fonts). */
+/** True once the fonts are loaded, or failed to load (the app then uses system fonts). */
 export function useThemeFonts(): boolean {
-  const [loaded, error] = useFonts(FONTS);
+  const [loaded, error] = useFonts({
+    Gabarito_500Medium,
+    Gabarito_700Bold,
+    Gabarito_900Black,
+  });
   return loaded || error !== null;
 }

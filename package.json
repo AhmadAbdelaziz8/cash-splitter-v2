@@ -6,7 +6,7 @@
     "test": "tsx --test api/**/*.test.ts",
     "dev": "tsx watch scripts/dev-server.ts",
     "typecheck": "tsc",
-    "build:landing": "npx --yes tailwindcss@3.4.19 -c landing-page/tailwind.config.js -i landing-page/src/input.css -o landing-page/tailwind.css --minify"
+    "assets": "python3 scripts/make_assets.py"
   },
   "repository": {
     "type": "git",

@@ -1,78 +1,49 @@
-import { Text, type TextProps } from "react-native";
-import { cx } from "@/lib/utils/cx";
-
-/** Family + size for each type-scale step (docs/design/theme.md, section 4.3). */
-const VARIANTS = {
-  display: { font: "font-display", size: "text-display" },
-  "title-lg": { font: "font-heading", size: "text-title-lg" },
-  title: { font: "font-heading", size: "text-title" },
-  headline: { font: "font-sans-semibold", size: "text-headline" },
-  body: { font: "font-sans", size: "text-body" },
-  "body-medium": { font: "font-sans-medium", size: "text-body-medium" },
-  callout: { font: "font-sans-medium", size: "text-callout" },
-  label: { font: "font-sans-bold", size: "text-label" },
-  "label-lg": { font: "font-sans-bold", size: "text-label-lg" },
-  caption: { font: "font-sans-medium", size: "text-caption" },
-  overline: { font: "font-sans-bold", size: "text-overline uppercase" },
-  numeral: { font: "font-heading", size: "text-caption" },
-  "money-xl": { font: "font-display", size: "text-money-xl" },
-  "money-lg": { font: "font-display", size: "text-money-lg" },
-  money: { font: "font-heading", size: "text-money" },
-  "money-sm": { font: "font-sans-semibold", size: "text-money-sm" },
-} as const;
-
-/** Overrides the variant's family with a Plus Jakarta Sans weight. */
-const WEIGHTS = {
-  regular: "font-sans",
-  medium: "font-sans-medium",
-  semibold: "font-sans-semibold",
-  bold: "font-sans-bold",
-} as const;
-
-const TONES = {
-  text: "text-text",
-  muted: "text-text-muted",
-  subtle: "text-text-subtle",
-  primary: "text-primary",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  "accent-ink": "text-accent-ink",
-  "primary-foreground": "text-primary-foreground",
-  "danger-foreground": "text-danger-foreground",
-  white: "text-white",
-} as const;
-
-type TextVariant = keyof typeof VARIANTS;
-type TextWeight = keyof typeof WEIGHTS;
-export type TextTone = keyof typeof TONES;
+import { StyleSheet, Text, type TextProps } from "react-native";
+import { FONTS, useColors, type ColorName } from "@/theme";
 
 export interface AppTextProps extends TextProps {
-  variant?: TextVariant;
-  tone?: TextTone;
-  weight?: TextWeight;
-  /** Fixed-width digits, for amounts and counts. */
-  tabular?: boolean;
-  className?: string;
+  variant?: keyof typeof styles;
+  color?: ColorName;
+  center?: boolean;
 }
 
-/** The only place that combines font, size and colour classes. */
+/** The only place that sets a font, size and colour together. */
 export function AppText({
   variant = "body",
-  tone = "text",
-  weight,
-  tabular = false,
-  className,
+  color = "text",
+  center = false,
   style,
   ...props
 }: AppTextProps) {
-  const { font, size } = VARIANTS[variant];
+  const colors = useColors();
 
   return (
     <Text
-      className={cx(weight ? WEIGHTS[weight] : font, size, TONES[tone], className)}
-      style={[tabular && { fontVariant: ["tabular-nums"] }, style]}
+      // Big text is already big: let it grow a little, so it never leaves the screen.
+      maxFontSizeMultiplier={BIG.has(variant) ? 1.15 : 1.6}
+      style={[styles[variant], { color: colors[color] }, center && centered, style]}
       {...props}
     />
   );
 }
+
+const centered = { textAlign: "center" } as const;
+const BIG = new Set(["display", "title", "heading", "amount"]);
+
+const styles = StyleSheet.create({
+  display: { fontFamily: FONTS.black, fontSize: 62, lineHeight: 60, letterSpacing: -1.4 },
+  title: { fontFamily: FONTS.black, fontSize: 42, lineHeight: 44, letterSpacing: -0.8 },
+  heading: { fontFamily: FONTS.black, fontSize: 28, lineHeight: 32, letterSpacing: -0.4 },
+  amount: {
+    fontFamily: FONTS.black,
+    fontSize: 46,
+    lineHeight: 48,
+    letterSpacing: -0.8,
+    fontVariant: ["tabular-nums"],
+  },
+  body: { fontFamily: FONTS.medium, fontSize: 18, lineHeight: 25 },
+  item: { fontFamily: FONTS.bold, fontSize: 18, lineHeight: 22, fontVariant: ["tabular-nums"] },
+  small: { fontFamily: FONTS.medium, fontSize: 16, lineHeight: 21, fontVariant: ["tabular-nums"] },
+  label: { fontFamily: FONTS.bold, fontSize: 20, lineHeight: 24 },
+  link: { fontFamily: FONTS.bold, fontSize: 18, lineHeight: 22 },
+});

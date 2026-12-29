@@ -1,88 +1,69 @@
 import type { ReactNode } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  useWindowDimensions,
-  View,
-} from "react-native";
-import Animated, { SlideInDown } from "react-native-reanimated";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { cx } from "@/lib/utils/cx";
-import { MOTION, useShadow } from "@/theme";
+import { useColors } from "@/theme";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 
-/** From this width the sheet becomes a centred card. */
-const WIDE_BREAKPOINT = 600;
-
-const slideUp = SlideInDown.springify().damping(MOTION.sheetSpring.damping);
-
-export interface SheetProps {
-  visible: boolean;
+interface SheetProps {
   title: string;
+  saveLabel: string;
   onClose: () => void;
   onSave: () => void;
-  /** The fields. */
   children: ReactNode;
+  /** A quiet last action, such as removing the item. */
+  onRemove?: () => void;
 }
 
-/** The one shell for every edit modal: title, fields, Cancel and Save. */
-export function Sheet({ visible, title, onClose, onSave, children }: SheetProps) {
-  const { width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const shadow = useShadow("sheet");
-  const wide = width >= WIDE_BREAKPOINT;
+/** The one shell for every edit form. Mount it to open it, unmount it to close it. */
+export function Sheet({ title, saveLabel, onClose, onSave, onRemove, children }: SheetProps) {
+  const { bottom } = useSafeAreaInsets();
+  const colors = useColors();
 
   return (
-    <Modal
-      transparent
-      statusBarTranslucent
-      animationType="fade"
-      visible={visible}
-      onRequestClose={onClose}
-    >
+    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className={cx("flex-1", wide ? "justify-center px-5" : "justify-end")}
+        style={[styles.backdrop, { backgroundColor: colors.overlay }]}
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel="Close without saving"
           onPress={onClose}
-          className="absolute inset-0 bg-overlay/55"
+          style={StyleSheet.absoluteFill}
         />
-        <Animated.View entering={wide ? undefined : slideUp}>
-          <View
-            style={[shadow, !wide && { paddingBottom: insets.bottom + 16 }]}
-            className={cx(
-              "w-full self-center bg-surface-raised p-6",
-              wide ? "max-w-[420px] rounded-xl" : "rounded-t-xl"
-            )}
-          >
-            {!wide && (
-              <View className="mb-4 h-1 w-9 self-center rounded-full bg-border-strong" />
-            )}
-            <View className="mb-5 flex-row items-center justify-between gap-3">
-              <AppText variant="title" className="flex-1">
-                {title}
-              </AppText>
-              <IconButton icon="close" accessibilityLabel="Close" onPress={onClose} />
-            </View>
-            <View className="gap-4">{children}</View>
-            <View className="mt-6 flex-row gap-3">
-              <Button variant="secondary" className="flex-1" onPress={onClose}>
-                Cancel
-              </Button>
-              <Button className="flex-[1.4]" onPress={onSave}>
-                Save
-              </Button>
-            </View>
+        <View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottom + 16 }]}>
+          <View style={styles.header}>
+            <AppText variant="heading" accessibilityRole="header" style={styles.title}>
+              {title}
+            </AppText>
+            <IconButton icon="close" accessibilityLabel="Close" onPress={onClose} />
           </View>
-        </Animated.View>
+          <View style={styles.fields}>{children}</View>
+          <Button onPress={onSave}>{saveLabel}</Button>
+          {onRemove && (
+            <Button variant="dangerLink" onPress={onRemove}>
+              Remove from the bill
+            </Button>
+          )}
+        </View>
       </KeyboardAvoidingView>
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, justifyContent: "flex-end" },
+  sheet: {
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+    padding: 20,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+  },
+  header: { flexDirection: "row", alignItems: "center", marginRight: -9 },
+  title: { flex: 1 },
+  fields: { gap: 16, marginTop: 14, marginBottom: 24 },
+});

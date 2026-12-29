@@ -1,5 +1,3 @@
 # Netlify site for the landing page. Base directory: landing-page. Deploys on every push to main.
-# Rebuilds tailwind.css so class changes in index.html never ship stale styles.
 [build]
   publish = "."
-  command = "cd .. && npm run build:landing"

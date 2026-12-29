@@ -1,62 +1,40 @@
-/* Share page, "Supper Club" theme. Tokens mirror app/src/theme/palette.js (docs/design/theme.md, sections 2 and 9). */
+/* Share page. Colours match app/src/theme/colors.ts (docs/design/theme.md). */
 
 :root {
   color-scheme: light dark;
-
-  --background: #fbf5ec;
-  --surface: #fffdf9;
-  --surface-raised: #ffffff;
-  --surface-muted: #f5ebdd;
-  --border: #e8dccb;
-  --border-strong: #8c7560;
-  --text: #2b1d16;
-  --text-muted: #6a574a;
-  --text-subtle: #7a6657;
-  --primary: #be3b23;
-  --primary-pressed: #a3311c;
-  --primary-foreground: #ffffff;
-  --primary-soft: #fdeae2;
-  --accent-soft: #fff1d6;
-  --accent-ink: #8a5a00;
-  --success: #1e6a47;
-
-  --shadow-card: 0 4px 12px rgb(90 58 34 / 0.08);
-  --shadow-ticket: drop-shadow(0 -6px 20px rgb(90 58 34 / 0.1));
-
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --background: #b4dbff;
+  --surface: #ffffff;
+  --surface-hover: #e6f2ff;
+  --outline: #62738c;
+  --line: #d5e4f3;
+  --text: #10233f;
+  --text-muted: #42536c;
+  --panel: #10233f;
+  --on-panel-muted: #b4dbff;
+  --accent: #d11a66;
+  --me: #d11a66;
+  --you: #ffd23f;
+  --ink: #10233f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #17120f;
-    --surface: #211a16;
-    --surface-raised: #2b221d;
-    --surface-muted: #332822;
-    --border: #3a2f28;
-    --border-strong: #857366;
-    --text: #f7eee4;
-    --text-muted: #c7b6a7;
-    --text-subtle: #ac9a8b;
-    --primary: #ff7a55;
-    --primary-pressed: #ff9472;
-    --primary-foreground: #2a120a;
-    --primary-soft: #43221a;
-    --accent-soft: #3a2c14;
-    --accent-ink: #f7c25a;
-    --success: #86dca9;
-
-    --shadow-card: none;
-    --shadow-ticket: none;
+    --background: #0f2038;
+    --surface: #1b3150;
+    --surface-hover: #26406a;
+    --outline: #8ca2bf;
+    --line: #2e4769;
+    --text: #f2f7ff;
+    --text-muted: #b7c8dd;
+    --panel: #071222;
+    --accent: #ff85b4;
   }
 }
 
-/* Base */
-
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 [hidden] {
@@ -64,468 +42,332 @@
 }
 
 body {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.5;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--background);
   color: var(--text);
+  font: 500 18px/25px "Gabarito", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
-h1,
-h2,
-p {
-  margin: 0;
-}
-
-button,
-input {
-  font: inherit;
+button {
+  border: 0;
+  background: none;
   color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
-.num {
-  font-family: var(--font-display);
-  font-variant-numeric: tabular-nums;
-}
-
-.overline {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-}
-
-/* Layout */
-
 .page {
-  max-width: 560px;
+  flex: 1;
+  width: 100%;
+  max-width: 592px;
   margin: 0 auto;
-  padding: 20px 20px 180px;
+  padding: 20px 16px 28px;
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-}
-
-.brand__mark {
-  display: block;
-  width: 28px;
-  height: 28px;
-}
-
-.brand__name {
-  font-family: var(--font-display);
-  font-size: 20px;
+  min-height: 44px;
+  margin-left: 4px;
+  color: inherit;
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+h1 {
+  margin: 10px 4px 0;
+  font-weight: 900;
+  font-size: clamp(40px, 12vw, 50px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .intro {
-  margin-top: 32px;
+  max-width: 400px;
+  margin: 8px 4px 0;
 }
 
-.intro__title {
-  font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 34px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.intro__text {
-  margin-top: 8px;
-  font-size: 15px;
-  line-height: 22px;
-  color: var(--text-muted);
-}
-
-/* Quick actions */
-
-.quick-actions {
+.actions {
   display: flex;
   gap: 8px;
-  margin-top: 20px;
+  margin: 14px 0 12px;
 }
 
-.pill-button {
-  height: 36px;
-  padding: 0 16px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface-raised);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.pill-button:active {
-  background: var(--surface-muted);
-}
-
-/* Service-people field */
-
-.people-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 20px;
-}
-
-.people-field__label {
-  font-size: 15px;
-  line-height: 22px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.people-field__input {
-  flex: none;
-  width: 88px;
-  height: 48px;
-  padding: 0 12px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 14px;
-  background: var(--surface-muted);
+.pill {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--surface);
   font-size: 17px;
   font-weight: 700;
-  text-align: center;
 }
 
-.people-field__input:focus {
-  outline: none;
-  border: 2px solid var(--primary);
-  background: var(--surface-raised);
+.card {
+  border-radius: 22px;
+  background: var(--surface);
 }
 
-/* Receipt card and item rows */
-
-.receipt {
-  margin-top: 16px;
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
-}
-
-.receipt__empty {
-  padding: 40px 24px;
-  text-align: center;
-  font-size: 15px;
-  line-height: 22px;
+.note {
+  display: block;
   color: var(--text-muted);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+/* One line of the bill */
+
+.items {
+  padding: 6px 0;
+  overflow: hidden;
+  list-style: none;
 }
 
 .item {
-  position: relative;
-  display: grid;
-  grid-template-columns: 24px 1fr auto auto;
-  grid-template-areas: "check name stepper part";
+  display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 12px 16px;
-  cursor: pointer;
+  padding-right: 16px;
 }
 
-.item + .item::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 16px;
-  right: 0;
-  height: 1px;
-  background: var(--border);
-}
-
-.item:has(.item__check:checked) {
-  background: var(--primary-soft);
-}
-
-.item__check {
-  grid-area: check;
-  appearance: none;
-  display: grid;
-  place-content: center;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--surface-raised);
-  cursor: pointer;
-}
-
-.item__check::before {
-  content: "";
-  width: 16px;
-  height: 16px;
-  background: var(--primary-foreground);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  transform: scale(0);
-  transition: transform 0.12s ease-out;
-}
-
-.item__check:checked {
-  border-color: var(--primary);
-  background: var(--primary);
-}
-
-.item__check:checked::before {
-  transform: scale(1);
-}
-
-.item__info {
-  grid-area: name;
+.item__tag {
+  flex: 1;
   min-width: 0;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 6px 12px;
+  font-size: 17px;
+  line-height: 20px;
+  font-weight: 700;
+  text-align: left;
 }
 
-.item__name {
-  display: block;
-  font-size: 16px;
-  line-height: 22px;
-  font-weight: 500;
+.item__tag > span:last-child {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.item__caption {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
-  color: var(--text-subtle);
-  font-variant-numeric: tabular-nums;
-}
-
-.item:has(.item__check:checked) .item__caption {
-  color: var(--text-muted);
-}
-
-.item__part {
-  grid-area: part;
-  min-width: 64px;
+.item__price {
+  min-width: 50px;
   font-size: 17px;
-  line-height: 22px;
   font-weight: 700;
   text-align: right;
-  color: var(--success);
 }
 
-.item__part--empty {
-  color: var(--text-subtle);
+/* The sticker spot: an empty dashed circle, or "me" with a yellow one behind it. */
+
+.sticker {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 42px;
 }
 
-/* People stepper */
+.sticker::before,
+.sticker::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  content: "";
+}
+
+.sticker::before {
+  border: 2px dashed var(--outline);
+}
+
+[aria-pressed="true"] .sticker::before {
+  border: 0;
+  background: transparent;
+}
+
+.item--shared [aria-pressed="true"] .sticker::before {
+  left: 14px;
+  background: var(--you);
+}
+
+[aria-pressed="true"] .sticker::after {
+  display: grid;
+  place-items: center;
+  background: var(--me);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  content: "me";
+  transform: rotate(-9deg);
+  animation: stick 0.18s ease-out;
+}
+
+@keyframes stick {
+  from {
+    transform: rotate(-9deg) scale(1.5);
+  }
+}
 
 .stepper {
-  grid-area: stepper;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px;
-  border-radius: 999px;
-  background: var(--surface-muted);
+  font-weight: 700;
 }
 
-.stepper__button {
-  position: relative;
-  display: grid;
-  place-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface-raised);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1;
+.stepper button {
+  width: 36px;
+  height: 44px;
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stepper output {
+  min-width: 18px;
+  text-align: center;
+}
+
+.service {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 10px 14px 10px 20px;
+}
+
+/* The whole bill */
+
+.whole-bill {
+  margin-top: 10px;
+  padding: 0 20px;
+}
+
+summary {
+  padding: 14px 0;
+  font-weight: 700;
   cursor: pointer;
 }
 
-/* Grow the touch target to 44px without changing the look. */
-.stepper__button::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
 }
 
-.stepper__button:active {
-  background: var(--primary-soft);
+.whole-bill dl {
+  padding-bottom: 14px;
+  color: var(--text-muted);
+  line-height: 30px;
 }
 
-/* Unticked: let taps fall through to the row label so they tick the item. */
-.stepper__button:disabled {
-  border-color: transparent;
-  background: transparent;
-  color: var(--text-subtle);
-  pointer-events: none;
-}
-
-.stepper__count {
-  min-width: 2ch;
-  font-size: 15px;
+.whole-bill .total {
+  color: var(--text);
   font-weight: 700;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 399px) {
-  .item {
-    grid-template-columns: 24px 1fr auto;
-    grid-template-areas:
-      "check name part"
-      ". stepper stepper";
-    row-gap: 10px;
-  }
+/* What you owe */
 
-  .stepper {
-    justify-self: start;
-  }
-}
-
-/* Your share ticket */
-
-.ticket {
+.owe {
   position: sticky;
-  bottom: 12px;
-  z-index: 1;
-  margin-top: 24px;
-  filter: var(--shadow-ticket);
+  bottom: 0;
+  background: var(--panel);
+  color: #ffffff;
 }
 
-.ticket__body {
-  padding: 22px 24px 20px;
-  border-radius: 22px;
-  background: var(--accent-soft);
-  -webkit-mask: radial-gradient(circle at 5px 0, #0000 3.5px, #000 4px) 0 0 / 10px 100% repeat-x;
-  mask: radial-gradient(circle at 5px 0, #0000 3.5px, #000 4px) 0 0 / 10px 100% repeat-x;
-}
-
-.ticket__label {
-  color: var(--accent-ink);
-}
-
-.ticket__amount {
+.owe__inner {
   display: flex;
-  align-items: flex-start;
-  margin-top: 4px;
-  font-size: 44px;
-  line-height: 48px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--success);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 592px;
+  margin: 0 auto;
+  padding: 14px 20px max(20px, env(safe-area-inset-bottom));
 }
 
-.ticket__currency {
-  margin: 0.12em 0.04em 0 0;
-  font-size: 0.6em;
+.owe strong {
+  display: block;
+  font-size: clamp(44px, 15vw, 60px);
   line-height: 1;
-  color: var(--text-muted);
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
 
-.ticket__breakdown {
-  margin-top: 6px;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
+.owe dl {
+  color: var(--on-panel-muted);
+  font-size: 17px;
+  line-height: 24px;
 }
 
-/* Whole bill */
+/* A link without a bill */
 
-.bill {
-  margin-top: 16px;
-  padding: 20px;
+.no-bill {
+  padding-top: 56px;
 }
 
-.bill__rows {
-  margin: 12px 0 0;
+.no-bill h1 {
+  margin-top: 24px;
 }
 
-.bill__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 15px;
-  line-height: 32px;
+.no-bill .paper {
+  fill: var(--surface);
 }
 
-.bill__row dt {
-  font-weight: 500;
-  color: var(--text-muted);
+.no-bill .lines {
+  stroke: var(--line);
+  stroke-width: 9;
+  stroke-linecap: round;
 }
 
-.bill__row dd {
-  margin: 0;
-  font-weight: 700;
+.no-bill .dot {
+  fill: var(--you);
 }
 
-.bill__divider {
-  height: 1.5px;
-  margin: 12px 0;
-  border: 0;
-  background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 10px);
+.no-bill .mark {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 9;
+  stroke-linecap: round;
 }
-
-.bill__total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 700;
-}
-
-.bill__total-amount {
-  color: var(--success);
-}
-
-/* Hover only where a pointer can hover. */
 
 @media (hover: hover) {
-  .pill-button:hover {
-    background: var(--surface-muted);
+  .pill:hover,
+  .item__tag:hover {
+    background: var(--surface-hover);
+  }
+}
+
+@media (max-width: 359px) {
+  /* No room for the name, the stepper and the price side by side. */
+  .item:has([aria-pressed="true"]) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
-  .item:not(:has(.item__check:checked)):hover {
-    background: var(--surface-muted);
-  }
-
-  .stepper__button:hover {
-    background: var(--primary-soft);
+  .item__tag[aria-pressed="true"] {
+    flex-basis: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
+  * {
+    animation: none !important;
   }
 }

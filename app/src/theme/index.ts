@@ -1,5 +1,2 @@
-export { useThemeFonts } from "./fonts";
-export { MOTION } from "./motion";
-export { useShadow } from "./shadows";
-export { ThemeRoot } from "./ThemeRoot";
-export { useThemeColors, type ThemeColor } from "./use-theme-colors";
+export { useColors, type ColorName, type Colors } from "./colors";
+export { FONTS, useThemeFonts } from "./fonts";

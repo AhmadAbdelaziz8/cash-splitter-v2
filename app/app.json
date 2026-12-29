@@ -2,18 +2,20 @@
   "expo": {
     "name": "Cash Splitter",
     "slug": "cash-splitter-v2",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "orientation": "portrait",
-    "icon": "./assets/images/appIcon.png",
+    "icon": "./assets/images/app-icon.png",
     "scheme": "cashsplitterv2",
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#E4572E"
+        "backgroundColor": "#D11A66"
       },
       "package": "com.anonymous.cashsplitterv2",
-      "permissions": ["android.permission.CAMERA"],
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_MEDIA_IMAGES",
@@ -28,11 +30,11 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#FBF5EC",
+          "backgroundColor": "#B4DBFF",
           "dark": {
-            "backgroundColor": "#17120F"
+            "backgroundColor": "#0F2038"
           }
         }
       ],
@@ -41,7 +43,8 @@
         {
           "cameraPermission": "Cash Splitter uses your camera to scan receipts.",
           "microphonePermission": false,
-          "recordAudioAndroid": false
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
         }
       ],
       [
@@ -51,7 +54,8 @@
           "microphonePermission": false
         }
       ],
-      "expo-font"
+      "expo-font",
+      "./plugins/with-slim-android"
     ],
     "experiments": {
       "typedRoutes": true,

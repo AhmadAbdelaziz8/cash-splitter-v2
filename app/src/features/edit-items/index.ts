@@ -1,1 +1,1 @@
-export { EditItemsScreen } from "@/features/edit-items/screens/edit-items-screen";
+export { EditItemsScreen } from "./edit-items-screen";
