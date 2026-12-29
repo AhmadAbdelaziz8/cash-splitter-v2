@@ -33,6 +33,24 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
           script: python3 scripts/emulator.py
+      - if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import glob, base64, re
+          from PIL import Image
+          fs = sorted(glob.glob('out/*.png'), key=lambda f: int(re.search(r'/(\d+)-', f)[1]))
+          print(fs)
+          w, h, per = 324, 720, 6
+          sheet = Image.new('RGB', (per*(w+8), -(-len(fs)//per)*(h+8)), '#888')
+          for i, f in enumerate(fs):
+              sheet.paste(Image.open(f).convert('RGB').resize((w, h)), (i%per*(w+8), i//per*(h+8)))
+          sheet.save('sheet.jpg', quality=72)
+          b = base64.b64encode(open('sheet.jpg','rb').read()).decode()
+          print('SHEETBEGIN')
+          for i in range(0, len(b), 2000): print('B64:' + b[i:i+2000])
+          print('SHEETEND')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screens, path: out }
