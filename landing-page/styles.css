@@ -1,75 +1,160 @@
-/* Animation */
-.animate-on-scroll {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+/*
+ * "Supper Club" tokens (docs/design/theme.md, section 2), copied by hand from
+ * app/src/theme/palette.js. Stored as RGB channels so Tailwind can add alpha:
+ * rgb(var(--c-primary) / 0.5).
+ */
+:root {
+  color-scheme: light dark;
+
+  --c-background: 251 245 236;
+  --c-surface: 255 253 249;
+  --c-surface-raised: 255 255 255;
+  --c-surface-muted: 245 235 221;
+  --c-border: 232 220 203;
+  --c-border-strong: 140 117 96;
+  --c-text: 43 29 22;
+  --c-text-muted: 106 87 74;
+  --c-text-subtle: 122 102 87;
+  --c-primary: 190 59 35;
+  --c-primary-pressed: 163 49 28;
+  --c-primary-foreground: 255 255 255;
+  --c-primary-soft: 253 234 226;
+  --c-accent: 245 184 61;
+  --c-accent-foreground: 43 29 22;
+  --c-accent-soft: 255 241 214;
+  --c-accent-ink: 138 90 0;
+  --c-success: 30 106 71;
+  --c-success-soft: 223 241 228;
+  --c-warning: 154 91 0;
+  --c-warning-soft: 251 238 211;
+  --c-danger: 166 30 77;
+  --c-danger-foreground: 255 255 255;
+  --c-danger-soft: 251 227 235;
+  --c-overlay: 43 29 22;
+
+  /* Light-mode depth only (section 5.3). */
+  --shadow-pop: 0 8px 16px rgb(190 59 35 / 0.28);
+  --drop-sheet: drop-shadow(0 -6px 20px rgb(90 58 34 / 0.1));
 }
 
-.animate-on-scroll.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-background: 23 18 15;
+    --c-surface: 33 26 22;
+    --c-surface-raised: 43 34 29;
+    --c-surface-muted: 51 40 34;
+    --c-border: 58 47 40;
+    --c-border-strong: 133 115 102;
+    --c-text: 247 238 228;
+    --c-text-muted: 199 182 167;
+    --c-text-subtle: 172 154 139;
+    --c-primary: 255 122 85;
+    --c-primary-pressed: 255 148 114;
+    --c-primary-foreground: 42 18 10;
+    --c-primary-soft: 67 34 26;
+    --c-accent: 247 194 90;
+    --c-accent-foreground: 42 29 16;
+    --c-accent-soft: 58 44 20;
+    --c-accent-ink: 247 194 90;
+    --c-success: 134 220 169;
+    --c-success-soft: 23 52 42;
+    --c-warning: 240 181 80;
+    --c-warning-soft: 58 42 18;
+    --c-danger: 255 122 162;
+    --c-danger-foreground: 42 14 22;
+    --c-danger-soft: 69 25 42;
+    --c-overlay: 0 0 0;
 
-/* Animated Gradient Background */
-@keyframes gradient-animation {
-  0% {
-    background-position: 0% 50%;
+    /* Kept as a valid no-op so Tailwind's comma-joined box-shadow still parses. */
+    --shadow-pop: 0 0 #0000;
+    --drop-sheet: none;
   }
-  50% {
-    background-position: 100% 50%;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--c-primary));
+  outline-offset: 2px;
+}
+
+/* Amounts: Bricolage with tabular figures. */
+.num {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The smaller, top-aligned "$" in big amounts. */
+.num-currency {
+  font-size: 0.6em;
+  vertical-align: 0.55em;
+  color: rgb(var(--c-text-muted));
+}
+
+/* Saffron highlighter under "skip the math." */
+.marker {
+  background: linear-gradient(transparent 60%, rgb(var(--c-accent) / 0.55) 60%);
+  white-space: nowrap;
+}
+
+/* The Your share ticket: scalloped top edge (motif 1). A mask clips box-shadow,
+ * so the shadow lives on the .ticket-lift wrapper instead. */
+.ticket {
+  -webkit-mask: radial-gradient(circle at 5px 0, #0000 3.5px, #000 4px) 0 0 / 10px 100% repeat-x;
+  mask: radial-gradient(circle at 5px 0, #0000 3.5px, #000 4px) 0 0 / 10px 100% repeat-x;
+}
+
+.ticket-lift {
+  filter: var(--drop-sheet);
+}
+
+/* Ticked checkbox in the ticket mock. */
+.check {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 6px;
+  background: rgb(var(--c-primary));
+  color: rgb(var(--c-primary-foreground));
+}
+
+/* How it works cards and their 48px squircle icon tiles. */
+.step-card {
+  padding: 24px;
+  border: 1px solid rgb(var(--c-border));
+  border-radius: 22px;
+  background: rgb(var(--c-surface-raised));
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+}
+
+/* Stroke icons from the sprite share one style. */
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Fade-up on scroll (main.js adds .is-visible). Static under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition-property: opacity, transform;
+    transition-duration: 0.5s;
+    transition-timing-function: ease-out;
   }
-  100% {
-    background-position: 0% 50%;
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
   }
-}
-
-.animated-gradient {
-  background-size: 200% 200%;
-  animation: gradient-animation 15s ease infinite;
-}
-
-/* How It Works - Desktop Cards */
-.step-card-desktop {
-  @apply bg-white p-6 rounded-lg shadow-lg border border-slate-100 flex items-start space-x-5 transition-transform duration-300;
-}
-.step-card-desktop:hover {
-  @apply transform -translate-y-2 shadow-xl;
-}
-
-/* Mobile Timeline: Vertical */
-.timeline-container-vertical {
-  @apply relative pl-5;
-}
-
-.timeline-container-vertical::before {
-  content: "";
-  @apply absolute left-5 top-0 h-full w-0.5 bg-slate-200;
-}
-
-.timeline-item-vertical {
-  @apply relative pl-10 pb-10;
-}
-
-.timeline-item-vertical::before {
-  content: "";
-  @apply absolute -left-0.5 top-1.5 w-5 h-5 bg-white border-4 border-blue-600 rounded-full z-10;
-  transform: translateX(-50%);
-}
-
-.timeline-item-vertical:last-child {
-  @apply pb-0;
-}
-
-.timeline-content-vertical {
-  @apply relative top-0;
-}
-
-.step-title-2 {
-  color: #fd7e14;
-}
-.step-title-3 {
-  color: #d63384;
-}
-.step-title-4 {
-  color: #198754;
 }
