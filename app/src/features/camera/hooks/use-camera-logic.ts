@@ -30,11 +30,17 @@ export function useCameraLogic(): UseCameraLogicResult {
   const cameraRef = useRef<CameraView>(null);
   const [facing, setFacing] = useState<CameraType>("back");
   const [permission, requestPermission] = useCameraPermissions();
-  const [permissionStatus, setPermissionStatus] = useState<string>("unknown");
+  const [permissionError, setPermissionError] = useState(false);
+  const permissionStatus = permissionError
+    ? "error"
+    : permission
+      ? permission.granted
+        ? "granted"
+        : "denied"
+      : "unknown";
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
   const isCapturingRef = useRef(false);
-  const { resetState } = useReceipt();
 
   const storeImageTemporarily =
     Platform.OS === "web"
@@ -69,41 +75,41 @@ export function useCameraLogic(): UseCameraLogicResult {
           }
         };
 
-  useEffect(() => {
-    resetState();
-    if (permission) {
-      setPermissionStatus(permission.granted ? "granted" : "denied");
-    }
-
-    const checkAndRequestPermission = async () => {
-      if (permission && !permission.granted) {
-        await requestCameraPermission();
-      }
-    };
-
-    checkAndRequestPermission();
-  }, [permission]);
-
   const requestCameraPermission = async () => {
     try {
       const result = await requestPermission();
-      setPermissionStatus(result.granted ? "granted" : "denied");
-
-      if (!result.granted) {
-        Alert.alert(
-          "Camera Permission Required",
-          "This app needs camera access to function properly. Please grant permission in your device settings.",
-          [
-            { text: "Cancel", style: "cancel" },
-            { text: "Open Settings", onPress: () => Linking.openSettings() },
-          ]
-        );
-      }
+      setPermissionError(false);
+      if (!result.granted && !result.canAskAgain) Linking.openSettings();
     } catch (error) {
       console.error("Error requesting camera permission:", error);
-      setPermissionStatus("error");
+      setPermissionError(true);
     }
   };
+
+  // Ask for camera access once on arrival; if refused, offer the Settings app.
+  useEffect(() => {
+    if (!permission || permission.granted || !permission.canAskAgain) return;
+    requestPermission().then(
+      (result) => {
+        setPermissionError(false);
+        if (!result.granted) {
+          Alert.alert(
+            "Camera access needed",
+            "Cash Splitter needs your camera to scan receipts. You can turn it on in Settings.",
+            [
+              { text: "Not now", style: "cancel" },
+              { text: "Open Settings", onPress: () => Linking.openSettings() },
+            ]
+          );
+        }
+      },
+      (error) => {
+        console.error("Error requesting camera permission:", error);
+        setPermissionError(true);
+      }
+    );
+  }, [permission, requestPermission]);
+
 
   const handleCameraReady = useCallback(() => {
     console.log("CAMERA_DEBUG: Camera is ready");

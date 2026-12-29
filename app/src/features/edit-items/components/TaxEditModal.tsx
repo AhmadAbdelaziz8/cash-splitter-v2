@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -26,15 +26,18 @@ const TaxEditModal: React.FC<TaxEditModalProps> = ({
 }) => {
   const [taxInput, setTaxInput] = useState("");
 
-  useEffect(() => {
+  // Refill the input each time the modal opens, without an effect.
+  const [wasVisible, setWasVisible] = useState(false);
+  if (isVisible !== wasVisible) {
+    setWasVisible(isVisible);
     if (isVisible) {
-      if (typeof currentTax === "string" && currentTax.includes("%")) {
-        setTaxInput(currentTax.replace("%", "").trim());
-      } else {
-        setTaxInput("14"); // Default to 14%
-      }
+      setTaxInput(
+        typeof currentTax === "string" && currentTax.includes("%")
+          ? currentTax.replace("%", "").trim()
+          : "14" // Default to 14%
+      );
     }
-  }, [currentTax, isVisible]);
+  }
 
   const handleSave = () => {
     const trimmedTax = taxInput.trim().replace(",", ".");

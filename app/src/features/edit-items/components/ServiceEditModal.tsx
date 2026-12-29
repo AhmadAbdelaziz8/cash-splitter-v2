@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -26,15 +26,16 @@ const ServiceEditModal: React.FC<ServiceEditModalProps> = ({
 }) => {
   const [serviceValueInput, setServiceValueInput] = useState("");
 
-  useEffect(() => {
+  // Refill the input each time the modal opens, without an effect.
+  const [wasVisible, setWasVisible] = useState(false);
+  if (isVisible !== wasVisible) {
+    setWasVisible(isVisible);
     if (isVisible) {
-      if (typeof currentService === "number") {
-        setServiceValueInput(currentService.toString());
-      } else {
-        setServiceValueInput("");
-      }
+      setServiceValueInput(
+        typeof currentService === "number" ? currentService.toString() : ""
+      );
     }
-  }, [currentService, isVisible]);
+  }
 
   const handleSave = () => {
     const trimmedValue = serviceValueInput.trim().replace(",", ".");

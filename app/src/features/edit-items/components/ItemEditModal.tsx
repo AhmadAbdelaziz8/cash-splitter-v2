@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -32,18 +32,17 @@ const ItemEditModal: React.FC<ItemEditModalProps> = ({
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("1");
 
-  useEffect(() => {
-    if (isVisible && item) {
-      setName(item.name);
-      setPrice(item.price.toString());
-      setQuantity(item.quantity.toString());
-    } else if (isVisible && !item) {
-      // Reset for new item when modal becomes visible
-      setName("");
-      setPrice("");
-      setQuantity("1");
+  // Refill the form each time the modal opens (or switches item) without an effect.
+  const openKey = isVisible ? (item?.id ?? "new") : null;
+  const [lastOpenKey, setLastOpenKey] = useState<string | null>(null);
+  if (openKey !== lastOpenKey) {
+    setLastOpenKey(openKey);
+    if (openKey !== null) {
+      setName(item?.name ?? "");
+      setPrice(item ? item.price.toString() : "");
+      setQuantity(item ? item.quantity.toString() : "1");
     }
-  }, [item, isVisible]);
+  }
 
   const handleSave = () => {
     const numericPrice = parseFloat(price.replace(",", "."));
