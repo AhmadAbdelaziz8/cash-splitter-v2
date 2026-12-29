@@ -6,7 +6,7 @@ import {
   ReceiptParsingError,
 } from "@/lib/receipt/types";
 import { API } from "@/lib/constants/app-constants";
-import { errorHandler, ErrorType } from "@/lib/utils/error-utils";
+import { ErrorType, logError } from "@/lib/utils/error-utils";
 
 const ERROR_TYPES: Record<string, ReceiptParsingError> = {
   INVALID_RECEIPT: ReceiptParsingError.INVALID_RECEIPT,
@@ -20,7 +20,7 @@ const ERROR_TYPES: Record<string, ReceiptParsingError> = {
  * Where the receipt API lives. EXPO_PUBLIC_API_URL wins; in development we fall back
  * to the local dev server (`npm run dev` at the repo root) on the machine running Metro.
  */
-export function getApiBaseUrl(): string | null {
+function getApiBaseUrl(): string | null {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL?.trim();
   if (fromEnv) return fromEnv.replace(/\/+$/, "");
   if (!__DEV__) return null;
@@ -60,7 +60,7 @@ class ReceiptService {
       }
 
       const error: string = body?.error ?? `The receipt service replied with ${response.status}.`;
-      errorHandler.logError(ErrorType.API, error, undefined, "ReceiptService.parseReceiptImage");
+      logError(ErrorType.API, error, undefined, "ReceiptService.parseReceiptImage");
       return {
         success: false,
         error,
@@ -68,7 +68,7 @@ class ReceiptService {
       };
     } catch (error) {
       const timedOut = error instanceof Error && error.name === "AbortError";
-      errorHandler.logError(
+      logError(
         ErrorType.NETWORK,
         timedOut ? "Receipt request timed out" : "Receipt request failed",
         error instanceof Error ? error : undefined,

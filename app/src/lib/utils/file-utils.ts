@@ -6,9 +6,6 @@ export const deleteImageFile = async (uri: string): Promise<void> => {
   }
   try {
     await FileSystem.deleteAsync(uri, { idempotent: true });
-    if (__DEV__) {
-      console.log("FILE_UTILS: Deleted temporary file:", uri);
-    }
   } catch (error) {
     if (__DEV__) {
       console.error("FILE_UTILS: Failed to delete file:", uri, error);

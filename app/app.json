@@ -9,8 +9,8 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/appIcon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#E4572E"
       },
       "package": "com.anonymous.cashsplitterv2",
       "permissions": [
@@ -27,7 +27,10 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#FBF5EC",
+          "dark": {
+            "backgroundColor": "#17120F"
+          }
         }
       ],
       [
