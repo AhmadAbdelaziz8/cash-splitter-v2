@@ -1,1 +1,1 @@
-export { ShareLinkScreen } from "@/features/share/screens/share-link-screen";
+export { ShareLinkScreen } from "./share-link-screen";

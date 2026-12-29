@@ -1,173 +1,170 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { WEB_SHARING } from "@/lib/constants/app-constants";
 import { receiptService } from "@/lib/receipt/receipt-service";
 import { ReceiptParsingError, type ReceiptItem } from "@/lib/receipt/types";
-import { describeTax } from "@/lib/utils/money";
+import { deleteReceiptImage } from "@/lib/utils/file-utils";
+import { parseImage } from "@/lib/utils/image-utils";
+import { taxAmount } from "@/lib/utils/money";
 
 /** Suggested when the first item is added by hand and the receipt had no tax. */
 const DEFAULT_TAX = "14%";
 
 interface ReceiptContextType {
-  imageBase64: string | null;
-  setImageBase64: (base64: string | null) => void;
+  /** The photo being read, or null once it is done with. */
+  photoUri: string | null;
+  isReading: boolean;
+  readingError: ReceiptParsingError | null;
 
   items: ReceiptItem[];
   /** Sum of every item's price × quantity. */
-  itemsSubtotal: number;
+  subtotal: number;
   /** Always a percentage string such as "14%". */
-  receiptTax: string | null;
+  tax: string | null;
   /** A fixed amount, split equally. */
-  serviceChargeValue: number | null;
-  originalReceiptTotal: number | null;
+  service: number | null;
   /** Subtotal plus tax and service. */
-  receiptTotal: number;
-  shareableLink: string | null;
+  total: number;
+  /** The total printed on the receipt. Null when nothing was scanned. */
+  printedTotal: number | null;
+  shareLink: string | null;
 
-  isProcessing: boolean;
-  processingError: string | null;
-  processingErrorType: ReceiptParsingError | null;
-
+  /** Starts a new bill from a stored photo. */
+  readReceipt: (photoUri: string) => Promise<void>;
+  retryReading: () => Promise<void>;
+  /** Leaves the error behind and goes on with an empty bill. */
+  dismissError: () => void;
   addItem: (item: Omit<ReceiptItem, "id">) => void;
-  updateItem: (id: string, updates: Partial<Omit<ReceiptItem, "id">>) => void;
+  updateItem: (id: string, updates: Omit<ReceiptItem, "id">) => void;
   deleteItem: (id: string) => void;
-  updateReceiptTax: (newTax: string | null) => void;
-  updateServiceChargeValue: (newService: number | null) => void;
-  processReceiptImage: (imageBase64: string) => Promise<void>;
-  generateShareableLink: () => void;
-  resetState: () => void;
-  setProcessingError: (error: string | null, errorType?: ReceiptParsingError | null) => void;
+  setTax: (tax: string | null) => void;
+  setService: (service: number | null) => void;
+  createShareLink: () => void;
+  reset: () => void;
 }
 
 const ReceiptContext = createContext<ReceiptContextType | undefined>(undefined);
 
 export function ReceiptProvider({ children }: { children: ReactNode }) {
-  const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [isReading, setIsReading] = useState(false);
+  const [readingError, setReadingError] = useState<ReceiptParsingError | null>(null);
   const [items, setItems] = useState<ReceiptItem[]>([]);
-  const [receiptTax, setReceiptTax] = useState<string | null>(null);
-  const [serviceChargeValue, setServiceChargeValue] = useState<number | null>(null);
-  const [originalReceiptTotal, setOriginalReceiptTotal] = useState<number | null>(null);
-  const [shareableLink, setShareableLink] = useState<string | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [processingError, setProcessingErrorMessage] = useState<string | null>(null);
-  const [processingErrorType, setProcessingErrorType] = useState<ReceiptParsingError | null>(
-    null
-  );
+  const [tax, setTax] = useState<string | null>(null);
+  const [service, setService] = useState<number | null>(null);
+  const [printedTotal, setPrintedTotal] = useState<number | null>(null);
+  const [shareLink, setShareLink] = useState<string | null>(null);
+  // Goes up on every new read or reset, so a slow answer for an old photo is dropped.
+  const readId = useRef(0);
 
-  const setProcessingError = (error: string | null, errorType?: ReceiptParsingError | null) => {
-    setProcessingErrorMessage(error);
-    setProcessingErrorType(errorType ?? null);
+  const reset = () => {
+    readId.current += 1;
+    if (photoUri) deleteReceiptImage(photoUri);
+    setPhotoUri(null);
+    setIsReading(false);
+    setReadingError(null);
+    setItems([]);
+    setTax(null);
+    setService(null);
+    setPrintedTotal(null);
+    setShareLink(null);
   };
 
-  const processReceiptImage = async (base64: string): Promise<void> => {
-    setIsProcessing(true);
-    setProcessingError(null);
+  const read = async (uri: string) => {
+    readId.current += 1;
+    const id = readId.current;
+    setReadingError(null);
+    setIsReading(true);
 
-    try {
-      const result = await receiptService.parseReceiptImage(base64);
+    const image = await parseImage(uri).catch(() => null);
+    if (id !== readId.current) return;
+    const result = image
+      ? await receiptService.parseReceiptImage(image)
+      : { success: false, errorType: ReceiptParsingError.UNREADABLE_IMAGE };
+    if (id !== readId.current) return;
 
-      if (result.success && result.data) {
-        const createdAt = Date.now();
-        setItems(
-          result.data.items.map((item, index) => ({
-            id: `item_${createdAt}_${index}`,
-            name: item.itemName,
-            price: item.itemPrice,
-            quantity: item.quantity || 1,
-          }))
-        );
-        setOriginalReceiptTotal(result.data.total);
-        // Tax and service are only set when the receipt shows them.
-        setReceiptTax(result.data.tax || null);
-        setServiceChargeValue(result.data.service || null);
-      } else {
-        setProcessingError(
-          result.error || "Failed to parse receipt",
-          result.errorType || ReceiptParsingError.API_ERROR
-        );
-      }
-    } catch (error) {
-      setProcessingError(
-        error instanceof Error ? error.message : "Unknown error occurred",
-        ReceiptParsingError.API_ERROR
-      );
-    } finally {
-      setIsProcessing(false);
+    setIsReading(false);
+    if (!result.success || !("data" in result) || !result.data) {
+      setReadingError(result.errorType ?? ReceiptParsingError.API_ERROR);
+      return;
     }
+
+    setItems(
+      result.data.items.map((item, index) => ({
+        id: `item_${id}_${index}`,
+        name: item.itemName,
+        price: item.itemPrice,
+        quantity: item.quantity || 1,
+      }))
+    );
+    // Tax and service are only set when the receipt shows them.
+    setTax(result.data.tax || null);
+    setService(result.data.service || null);
+    setPrintedTotal(result.data.total);
+    setPhotoUri(null);
+    deleteReceiptImage(uri);
+  };
+
+  const readReceipt = (uri: string) => {
+    reset();
+    setPhotoUri(uri);
+    return read(uri);
+  };
+
+  const retryReading = async () => {
+    if (photoUri) await read(photoUri);
   };
 
   const addItem = (item: Omit<ReceiptItem, "id">) => {
-    if (items.length === 0 && receiptTax === null) setReceiptTax(DEFAULT_TAX);
-    setItems((prev) => [...prev, { ...item, id: `item_${Date.now()}` }]);
+    if (items.length === 0 && tax === null) setTax(DEFAULT_TAX);
+    setItems((previous) => [...previous, { ...item, id: `item_${Date.now()}` }]);
   };
 
-  const updateItem = (id: string, updates: Partial<Omit<ReceiptItem, "id">>) => {
-    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...updates } : item)));
+  const updateItem = (id: string, updates: Omit<ReceiptItem, "id">) => {
+    setItems((previous) => previous.map((item) => (item.id === id ? { id, ...updates } : item)));
   };
 
   const deleteItem = (id: string) => {
     const remaining = items.filter((item) => item.id !== id);
     // Drop the suggested tax again once the last item is gone.
-    if (remaining.length === 0 && receiptTax === DEFAULT_TAX) setReceiptTax(null);
+    if (remaining.length === 0 && tax === DEFAULT_TAX) setTax(null);
     setItems(remaining);
   };
 
-  const itemsSubtotal = items.reduce((total, item) => total + item.price * item.quantity, 0);
-  const receiptTotal =
-    itemsSubtotal + describeTax(receiptTax, itemsSubtotal).amount + (serviceChargeValue ?? 0);
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const total = subtotal + taxAmount(tax, subtotal) + (service ?? 0);
 
-  const generateShareableLink = () => {
-    if (items.length === 0) {
-      setShareableLink(null);
-      return;
-    }
-
-    const shareData = {
-      items,
-      subtotal: itemsSubtotal,
-      tax: receiptTax,
-      service: serviceChargeValue,
-      total: receiptTotal,
-    };
-    setShareableLink(
-      `${WEB_SHARING.BASE_URL}#data=${encodeURIComponent(JSON.stringify(shareData))}`
+  const createShareLink = () => {
+    const bill = { items, subtotal, tax, service, total };
+    setShareLink(
+      items.length > 0
+        ? `${WEB_SHARING.BASE_URL}#data=${encodeURIComponent(JSON.stringify(bill))}`
+        : null
     );
-  };
-
-  const resetState = () => {
-    setImageBase64(null);
-    setItems([]);
-    setReceiptTax(null);
-    setServiceChargeValue(null);
-    setOriginalReceiptTotal(null);
-    setShareableLink(null);
-    setIsProcessing(false);
-    setProcessingError(null);
   };
 
   return (
     <ReceiptContext.Provider
       value={{
-        imageBase64,
-        setImageBase64,
+        photoUri,
+        isReading,
+        readingError,
         items,
-        itemsSubtotal,
-        receiptTax,
-        serviceChargeValue,
-        originalReceiptTotal,
-        receiptTotal,
-        shareableLink,
-        isProcessing,
-        processingError,
-        processingErrorType,
+        subtotal,
+        tax,
+        service,
+        total,
+        printedTotal,
+        shareLink,
+        readReceipt,
+        retryReading,
+        dismissError: () => setReadingError(null),
         addItem,
         updateItem,
         deleteItem,
-        updateReceiptTax: setReceiptTax,
-        updateServiceChargeValue: setServiceChargeValue,
-        processReceiptImage,
-        generateShareableLink,
-        resetState,
-        setProcessingError,
+        setTax,
+        setService,
+        createShareLink,
+        reset,
       }}
     >
       {children}

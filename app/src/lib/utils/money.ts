@@ -10,20 +10,15 @@ export function formatMoney(value: number): string {
   return `${CURRENCY_SYMBOL}${formatAmount(value)}`;
 }
 
-export interface TotalLine {
-  label: string;
-  amount: number;
-}
-
 /** Tax is a percentage string such as "14%", applied to the items subtotal. */
-export function describeTax(tax: string | null, subtotal: number): TotalLine {
+export function taxAmount(tax: string | null, subtotal: number): number {
   const percentage = tax?.includes("%") ? parseFloat(tax) : NaN;
-  if (Number.isNaN(percentage)) return { label: "Tax", amount: 0 };
-  return { label: `Tax (${tax})`, amount: (percentage / 100) * subtotal };
+  return Number.isNaN(percentage) ? 0 : (percentage / 100) * subtotal;
 }
 
-/** Service is a fixed amount that friends split equally. */
-export function describeService(service: number | null): TotalLine {
-  if (service === null) return { label: "Service", amount: 0 };
-  return { label: "Service (split equally)", amount: service };
+/** Reads what someone typed: "12,50" -> 12.5, "" -> null, anything else -> NaN. */
+export function parseAmount(text: string): number | null {
+  const trimmed = text.trim().replace(",", ".");
+  if (trimmed === "") return null;
+  return /^\d*\.?\d+$|^\d+\.$/.test(trimmed) ? parseFloat(trimmed) : NaN;
 }

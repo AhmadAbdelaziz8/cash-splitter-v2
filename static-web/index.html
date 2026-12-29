@@ -2,98 +2,79 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Your share | Cash Splitter</title>
-    <meta
-      name="description"
-      content="See what you owe. Tick what you had and Cash Splitter does the math."
-    />
-    <meta property="og:title" content="Split the bill with Cash Splitter" />
-    <meta
-      property="og:description"
-      content="Tap what you had and see what you owe."
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What’s yours? | Cash Splitter</title>
+    <meta name="description" content="Tap what’s yours and see what you owe." />
+    <meta property="og:title" content="What’s yours? Tap it and see what you owe" />
+    <meta property="og:description" content="Someone sent you a bill to split with Cash Splitter." />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#FBF5EC" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#17120F" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href="appIcon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#B4DBFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F2038" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-    />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;900&display=swap" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="page">
-      <header class="brand">
-        <img class="brand__mark" src="appIcon.svg" alt="" width="28" height="28" />
-        <h1 class="brand__name">Cash Splitter</h1>
-      </header>
+      <a class="brand" href="https://cash-splitter-app.vercel.app/">
+        <img src="favicon.svg" alt="" width="34" height="34" />
+        Cash Splitter
+      </a>
 
-      <section class="intro">
-        <h2 class="intro__title">What did you have?</h2>
-        <p class="intro__text">
-          Tick your items. Shared something? Use − and + to set how many people split it.
-        </p>
-      </section>
+      <div id="bill" hidden>
+        <h1>What’s yours?</h1>
+        <p class="intro">Tap to stick your name on it. Sharing something? Use + to add people.</p>
 
-      <div class="quick-actions">
-        <button type="button" class="pill-button" id="select-all-btn">Select all</button>
-        <button type="button" class="pill-button" id="clear-all-btn">Clear</button>
-      </div>
-
-      <div id="people-input-container" class="people-field" hidden>
-        <label class="people-field__label" for="number-of-people">
-          People splitting the service charge:
-        </label>
-        <input
-          type="number"
-          id="number-of-people"
-          name="number-of-people"
-          value="1"
-          min="1"
-          inputmode="numeric"
-          class="people-field__input num"
-        />
-      </div>
-
-      <div id="receipt-items-container" class="receipt card"></div>
-
-      <section id="user-total" class="ticket" aria-live="polite">
-        <div class="ticket__body">
-          <h2 class="overline ticket__label">Your share</h2>
-          <p class="ticket__amount num">
-            <span class="ticket__currency">$</span><span id="user-total-amount">0.00</span>
-          </p>
-          <p class="ticket__breakdown" id="user-total-breakdown"></p>
+        <div class="actions">
+          <button type="button" class="pill" id="select-all">Select all</button>
+          <button type="button" class="pill" id="clear">Clear</button>
         </div>
-      </section>
 
-      <section id="overall-summary" class="bill card">
-        <h2 class="overline">Whole bill</h2>
-        <dl class="bill__rows">
-          <div class="bill__row">
-            <dt>Subtotal</dt>
-            <dd class="num" id="bill-subtotal"></dd>
-          </div>
-          <div class="bill__row">
-            <dt id="bill-tax-label">Tax</dt>
-            <dd class="num" id="bill-tax"></dd>
-          </div>
-          <div class="bill__row">
-            <dt>Service</dt>
-            <dd class="num" id="bill-service"></dd>
-          </div>
-        </dl>
-        <hr class="bill__divider" />
-        <p class="bill__total">
-          <span>Total</span>
-          <span class="num bill__total-amount" id="bill-total"></span>
-        </p>
-      </section>
+        <ul class="card items" id="items"></ul>
+
+        <div class="card service" id="service" hidden>
+          <p>
+            <strong>Service charge <span id="service-amount"></span></strong>
+            <span class="note">How many people split it?</span>
+          </p>
+        </div>
+
+        <details class="card whole-bill">
+          <summary>See the whole bill</summary>
+          <dl>
+            <div><dt>Subtotal</dt><dd id="bill-subtotal"></dd></div>
+            <div><dt id="bill-tax-label">Tax</dt><dd id="bill-tax"></dd></div>
+            <div id="bill-service-row"><dt>Service</dt><dd id="bill-service"></dd></div>
+            <div class="total"><dt>Total</dt><dd id="bill-total"></dd></div>
+          </dl>
+        </details>
+      </div>
+
+      <div id="no-bill" class="no-bill" hidden>
+        <svg width="190" height="220" viewBox="0 0 190 220" aria-hidden="true">
+          <path class="paper" d="M20 10h132v196l-13.2-10-13.2 10-13.2-10-13.2 10-13.2-10-13.2 10-13.2-10-13.2 10-13.2-10L20 206z" />
+          <path class="lines" d="M42 44h60M42 68h88M42 92h40" />
+          <circle class="dot" cx="136" cy="142" r="42" />
+          <path class="mark" d="M124 134c0-17 25-16 25-1 0 11-13 10-13 20M136 164h.01" />
+        </svg>
+        <h1>There’s no bill in this link</h1>
+        <p class="intro">Part of it may have been cut off. Ask whoever paid to send the link again.</p>
+      </div>
+      <noscript><p class="intro">Turn on JavaScript to see the bill.</p></noscript>
     </main>
+
+    <footer class="owe" id="owe" hidden>
+      <div class="owe__inner">
+        <p aria-live="polite">You owe <strong id="total"></strong></p>
+        <dl>
+          <div><dt>Items</dt><dd id="my-items"></dd></div>
+          <div><dt>Tax</dt><dd id="my-tax"></dd></div>
+          <div id="my-service-row"><dt>Service</dt><dd id="my-service"></dd></div>
+        </dl>
+      </div>
+    </footer>
     <script src="main.js"></script>
   </body>
 </html>

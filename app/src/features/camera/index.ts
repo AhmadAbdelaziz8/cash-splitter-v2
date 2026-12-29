@@ -1,1 +1,1 @@
-export { CameraScreen } from "@/features/camera/screens/camera-screen";
+export { CameraScreen } from "./camera-screen";

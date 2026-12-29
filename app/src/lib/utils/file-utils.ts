@@ -9,10 +9,6 @@ const RECEIPTS_DIR = CACHE_DIR + "receipts/";
 const isInside = (dir: string, uri: string) =>
   !isWeb && !!dir && uri.startsWith(dir) && !uri.includes("..");
 
-/** True for a photo this app stored in the receipts folder (web: the picker's blob/data URI). */
-export const isReceiptUri = (uri: string): boolean =>
-  isWeb ? uri.startsWith("blob:") || uri.startsWith("data:") : isInside(RECEIPTS_DIR, uri);
-
 /** Moves a camera or picker photo into the receipts folder (copies it if it isn't ours). */
 export const storeReceiptImage = async (uri: string): Promise<string> => {
   if (isWeb) return uri;
@@ -25,7 +21,7 @@ export const storeReceiptImage = async (uri: string): Promise<string> => {
 };
 
 /** Deletes a stored receipt photo; anything outside the receipts folder is left alone. */
-export const deleteImageFile = (uri: string) => deleteInside(RECEIPTS_DIR, uri);
+export const deleteReceiptImage = (uri: string) => deleteInside(RECEIPTS_DIR, uri);
 
 /** Deletes a temp file the app wrote to its cache; anything else is left alone. */
 export const deleteCacheFile = (uri: string) => deleteInside(CACHE_DIR, uri);
