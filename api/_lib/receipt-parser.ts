@@ -14,9 +14,18 @@ export type ParseErrorType =
   | "API_ERROR"
   | "INVALID_RECEIPT";
 
-export type ParseResponse =
-  | { success: true; data: ParsedReceipt; model: string }
-  | { success: false; error: string; errorType: ParseErrorType };
+type ParseFailure = { success: false; error: string; errorType: ParseErrorType };
+
+/** What the HTTP endpoint returns. */
+export type ParseResponse = { success: true; data: ParsedReceipt } | ParseFailure;
+
+/** What parseReceipt returns: the response plus the model that answered, for server logs only. */
+export type ParseResult = { success: true; data: ParsedReceipt; model: string } | ParseFailure;
+
+/** Drops server-only fields (the model name) before a result goes over HTTP. */
+export function toResponse(result: ParseResult): ParseResponse {
+  return result.success ? { success: true, data: result.data } : result;
+}
 
 // Vercel caps request bodies at 4.5 MB; base64 adds a third, so keep raw images under 3 MB.
 // Cheapest models that read receipts well, tried in order. Override with GEMINI_MODELS.
@@ -27,6 +36,13 @@ export type ParseResponse =
 const DEFAULT_MODELS = ["gemma-4-26b-a4b-it", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+const MODEL_TIMEOUT_MS = 12_000;
+
+// Caps on what the AI may hand back, since a receipt's text can try to steer the model.
+const MAX_ITEMS = 100;
+const MAX_NAME_LENGTH = 80;
+const MAX_QUANTITY = 99;
+const MAX_TAX_PERCENT = 100;
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
 
 const RECEIPT_SCHEMA = {
@@ -86,25 +102,22 @@ export function normalizeReceipt(raw: unknown): ParsedReceipt | null {
 
   const items: ParsedReceipt["items"] = [];
   for (const entry of data.items) {
+    if (items.length >= MAX_ITEMS) break;
     if (!entry || typeof entry !== "object") continue;
     const item = entry as Record<string, unknown>;
-    const name = typeof item.itemName === "string" ? item.itemName.trim() : "";
+    const name = typeof item.itemName === "string" ? item.itemName.trim().slice(0, MAX_NAME_LENGTH).trim() : "";
     const price = toNumber(item.itemPrice);
-    if (!name || price === undefined) continue;
-    const qty = toNumber(item.quantity);
-    items.push({ itemName: name, itemPrice: price, quantity: qty && qty > 0 ? qty : 1 });
+    if (!name || price === undefined || price < 0) continue;
+    const qty = Math.round(toNumber(item.quantity) ?? 1);
+    items.push({ itemName: name, itemPrice: price, quantity: Math.min(Math.max(qty, 1), MAX_QUANTITY) });
   }
 
   const subtotal = items.reduce((sum, i) => sum + i.itemPrice * i.quantity, 0);
-  const total = toNumber(data.total) ?? subtotal;
+  const rawTotal = toNumber(data.total);
+  const total = rawTotal !== undefined && rawTotal >= 0 ? rawTotal : subtotal;
 
-  let tax: string | undefined;
-  if (typeof data.tax === "string" && data.tax.trim()) {
-    const pct = toNumber(data.tax);
-    if (pct !== undefined && pct > 0) tax = `${+pct.toFixed(2)}%`;
-  } else if (typeof data.tax === "number" && data.tax > 0) {
-    tax = `${+data.tax.toFixed(2)}%`;
-  }
+  const pct = typeof data.tax === "string" || typeof data.tax === "number" ? toNumber(data.tax) : undefined;
+  const tax = pct !== undefined && pct > 0 ? `${+Math.min(pct, MAX_TAX_PERCENT).toFixed(2)}%` : undefined;
 
   const serviceNum = toNumber(data.service);
   const service = serviceNum && serviceNum > 0 ? serviceNum : undefined;
@@ -122,22 +135,37 @@ function parseJson(text: string): unknown {
   }
 }
 
-// Errors worth trying the next model for: rate limits, unknown model, server trouble.
+// The SDK aborts the request when httpOptions.timeout runs out.
+function isTimeout(error: unknown): boolean {
+  return error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError");
+}
+
+// Errors worth trying the next model for: rate limits, unknown model, server trouble, timeouts.
+// Anything else (bad key, bad request) would fail the same way on every model.
 function shouldTryNextModel(error: unknown): boolean {
   if (error instanceof ApiError) {
     return error.status === 429 || error.status === 404 || error.status >= 500;
   }
-  return true;
+  return isTimeout(error);
 }
 
-export async function parseReceipt(image: unknown, mimeType: unknown): Promise<ParseResponse> {
+const SERVICE_UNAVAILABLE: ParseFailure = {
+  success: false,
+  error: "The receipt service is unavailable right now.",
+  errorType: "CONFIG_ERROR",
+};
+
+const UNREADABLE: ParseFailure = {
+  success: false,
+  error: "We couldn't read this receipt right now. Please try again.",
+  errorType: "API_ERROR",
+};
+
+export async function parseReceipt(image: unknown, mimeType: unknown): Promise<ParseResult> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return {
-      success: false,
-      error: "The server has no GEMINI_API_KEY set.",
-      errorType: "CONFIG_ERROR",
-    };
+    console.error("[parse-receipt] GEMINI_API_KEY is not set.");
+    return SERVICE_UNAVAILABLE;
   }
 
   if (typeof image !== "string" || image.length === 0) {
@@ -151,11 +179,12 @@ export async function parseReceipt(image: unknown, mimeType: unknown): Promise<P
     return { success: false, error: "That photo is too large. Try again with a smaller one.", errorType: "BAD_REQUEST" };
   }
 
-  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 20_000 } });
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: MODEL_TIMEOUT_MS } });
   let lastError: unknown;
   let rateLimited = false;
 
   for (const model of getModels()) {
+    let text: string;
     try {
       const response = await ai.models.generateContent({
         model,
@@ -171,23 +200,34 @@ export async function parseReceipt(image: unknown, mimeType: unknown): Promise<P
           temperature: 0,
         },
       });
-
-      const receipt = normalizeReceipt(parseJson(response.text ?? ""));
-      if (!receipt) throw new Error("The AI reply was not in the expected shape.");
-      if (receipt.items.length === 0) {
-        return {
-          success: false,
-          error: "We couldn't find any items. Try a clearer, closer photo of the receipt.",
-          errorType: "INVALID_RECEIPT",
-        };
-      }
-      return { success: true, data: receipt, model };
+      text = response.text ?? "";
     } catch (error) {
       lastError = error;
       if (error instanceof ApiError && error.status === 429) rateLimited = true;
       console.error(`[parse-receipt] ${model} failed:`, error instanceof Error ? error.message : error);
-      if (!shouldTryNextModel(error)) break;
+      if (shouldTryNextModel(error)) continue;
+      break;
     }
+
+    // The model answered, so another model is unlikely to do better; stop here.
+    let receipt: ParsedReceipt | null;
+    try {
+      receipt = normalizeReceipt(parseJson(text));
+    } catch {
+      receipt = null;
+    }
+    if (!receipt) {
+      console.error(`[parse-receipt] ${model} replied with unusable JSON.`);
+      return UNREADABLE;
+    }
+    if (receipt.items.length === 0) {
+      return {
+        success: false,
+        error: "We couldn't find any items. Try a clearer, closer photo of the receipt.",
+        errorType: "INVALID_RECEIPT",
+      };
+    }
+    return { success: true, data: receipt, model };
   }
 
   if (rateLimited) {
@@ -201,15 +241,8 @@ export async function parseReceipt(image: unknown, mimeType: unknown): Promise<P
     lastError instanceof ApiError &&
     (lastError.status === 401 || lastError.status === 403 || /api key/i.test(lastError.message));
   if (keyRejected) {
-    return {
-      success: false,
-      error: "The server's AI key was rejected. Check GEMINI_API_KEY.",
-      errorType: "CONFIG_ERROR",
-    };
+    console.error("[parse-receipt] Gemini rejected GEMINI_API_KEY.");
+    return SERVICE_UNAVAILABLE;
   }
-  return {
-    success: false,
-    error: "We couldn't read this receipt right now. Please try again.",
-    errorType: "API_ERROR",
-  };
+  return UNREADABLE;
 }

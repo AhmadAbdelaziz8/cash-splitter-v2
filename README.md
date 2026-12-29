@@ -80,6 +80,12 @@ npm run build:android
 
 **Share page and landing page:** both are static folders. Deploy each to Netlify (or any static host). If the share page moves, update `WEB_SHARING.BASE_URL` in `app/src/lib/constants/app-constants.ts`.
 
+**Security:** `/api/parse-receipt` is public, so it limits each IP to 5 requests a minute and 50 a day, and all clients together to `DAILY_REQUEST_CAP` (default 1000) a day. These counters live in memory, so on Vercel each warm instance counts on its own and a cold start resets them. For real protection:
+
+- Add a [Vercel Firewall](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) rate-limit rule for `/api/parse-receipt`.
+- Keep `GEMINI_API_KEY` in an AI Studio project that never has billing enabled, so abuse can only pause the free quota, never run up a bill.
+- Set `ALLOWED_ORIGINS` if a website calls the API from the browser. The native app sends no `Origin` and needs nothing.
+
 ## App structure
 
 - `app/src/app/`: thin Expo Router routes
