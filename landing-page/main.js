@@ -11,3 +11,15 @@ const revealObserver = new IntersectionObserver(
 );
 
 document.querySelectorAll(".reveal").forEach((element) => revealObserver.observe(element));
+
+// Google Analytics (gtag.js loads from index.html).
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag("js", new Date());
+gtag("config", "G-NDXP73T6CT");
+
+document.getElementById("download-button")?.addEventListener("click", () => {
+  gtag("event", "click", { event_category: "Button", event_label: "APK Download" });
+});

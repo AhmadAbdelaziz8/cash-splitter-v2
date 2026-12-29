@@ -506,30 +506,6 @@ input {
   color: var(--success);
 }
 
-/* Toast */
-
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  z-index: 2;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: var(--text);
-  color: var(--background);
-  font-size: 14px;
-  font-weight: 600;
-  opacity: 0;
-  transform: translate(-50%, 8px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  pointer-events: none;
-}
-
-.toast--visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
 /* Hover only where a pointer can hover. */
 
 @media (hover: hover) {

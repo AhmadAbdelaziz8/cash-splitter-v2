@@ -1,20 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-NDXP73T6CT"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "G-NDXP73T6CT");
-    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cash Splitter | Split any bill in a minute</title>
@@ -29,51 +15,8 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      {
-        // Theme tokens live in styles.css as RGB channels (--c-<token>).
-        const tokens = [
-          "background", "surface", "surface-raised", "surface-muted",
-          "border", "border-strong",
-          "text", "text-muted", "text-subtle",
-          "primary", "primary-pressed", "primary-foreground", "primary-soft",
-          "accent", "accent-foreground", "accent-soft", "accent-ink",
-          "success", "success-soft", "warning", "warning-soft",
-          "danger", "danger-foreground", "danger-soft",
-          "overlay",
-        ];
-        const token = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
-
-        tailwind.config = {
-          darkMode: "media",
-          future: { hoverOnlyWhenSupported: true },
-          theme: {
-            extend: {
-              colors: {
-                ...Object.fromEntries(tokens.map((name) => [name, token(name)])),
-                brand: "#E4572E",
-                cream: "#FFF6EC",
-                // The contribute band is espresso in both themes.
-                espresso: { DEFAULT: "#2B1D16", foreground: "#FBF5EC", muted: "#C7B6A7" },
-              },
-              fontFamily: {
-                display: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
-                sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
-              },
-              fontSize: {
-                hero: ["clamp(40px, 6vw, 60px)", { lineHeight: "1.02", letterSpacing: "-0.03em" }],
-                heading: ["clamp(32px, 5vw, 40px)", { lineHeight: "1.1", letterSpacing: "-0.02em" }],
-                "money-xl": ["44px", { lineHeight: "48px", letterSpacing: "-0.02em" }],
-                overline: ["12px", { lineHeight: "16px", letterSpacing: "0.1em" }],
-              },
-              borderRadius: { lg: "22px", xl: "28px" },
-              boxShadow: { pop: "var(--shadow-pop)" },
-            },
-          },
-        };
-      }
-    </script>
+    <link rel="stylesheet" href="tailwind.css" />
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NDXP73T6CT"></script>
   </head>
   <body class="bg-background font-sans text-text antialiased">
     <svg hidden>
@@ -132,7 +75,6 @@
             <a
               id="download-button"
               href="https://github.com/AhmadAbdelaziz8/cash-splitter-v2/releases/download/v1.0.0/Cash-Splitter-v2.apk"
-              onclick="gtag('event', 'click', { 'event_category': 'Button', 'event_label': 'APK Download' });"
               class="inline-flex h-14 items-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground shadow-pop transition motion-safe:hover:-translate-y-0.5 hover:bg-primary-pressed"
             >
               <svg class="icon h-5 w-5" aria-hidden="true"><use href="#i-download" /></svg>
