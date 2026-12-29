@@ -7,7 +7,10 @@ interface CameraTopControlsProps {
   onToggleFacing: () => void;
 }
 
-export function CameraTopControls({ onBack, onToggleFacing }: CameraTopControlsProps) {
+export function CameraTopControls({
+  onBack,
+  onToggleFacing,
+}: CameraTopControlsProps) {
   const { top } = useSafeAreaInsets();
 
   return (
@@ -15,10 +18,15 @@ export function CameraTopControls({ onBack, onToggleFacing }: CameraTopControlsP
       style={{ paddingTop: top + 12 }}
       className="absolute left-0 right-0 top-0 flex-row justify-between px-5"
     >
-      <IconButton variant="glass" icon="arrow-back" accessibilityLabel="Go back" onPress={onBack} />
       <IconButton
         variant="glass"
-        icon="camera-reverse-outline"
+        icon="back"
+        accessibilityLabel="Go back"
+        onPress={onBack}
+      />
+      <IconButton
+        variant="glass"
+        icon="flip"
         accessibilityLabel="Flip camera"
         onPress={onToggleFacing}
       />

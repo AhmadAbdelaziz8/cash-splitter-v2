@@ -12,7 +12,10 @@ import { parseImage } from "@/lib/utils/image-utils";
 export function PreviewScreen() {
   const params = useLocalSearchParams<{ imageUri?: string }>();
   // Only photos this app stored: the route can also be opened by a deep link.
-  const imageUri = params.imageUri && isReceiptUri(params.imageUri) ? params.imageUri : undefined;
+  const imageUri =
+    params.imageUri && isReceiptUri(params.imageUri)
+      ? params.imageUri
+      : undefined;
   const [isProcessing, setIsProcessing] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const { setImageBase64 } = useReceipt();
@@ -48,7 +51,7 @@ export function PreviewScreen() {
     } catch (error) {
       Alert.alert(
         "Couldn't use this photo",
-        error instanceof Error ? error.message : "Please try another photo."
+        error instanceof Error ? error.message : "Please try another photo.",
       );
       setIsProcessing(false);
     }
@@ -62,10 +65,10 @@ export function PreviewScreen() {
       >
         <StatusView
           tone="danger"
-          icon="alert-circle-outline"
-          title="No photo yet"
-          message="We didn’t get the photo. Please try again."
-          actions={[{ label: "Take photo", icon: "camera-outline", onPress: handleRetake }]}
+          icon="alert"
+          title="No photo"
+          message="Take it again."
+          actions={[{ label: "Retake", icon: "camera", onPress: handleRetake }]}
         />
       </View>
     );

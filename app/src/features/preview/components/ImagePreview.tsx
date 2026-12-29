@@ -12,7 +12,11 @@ interface ImagePreviewProps {
 }
 
 /** The receipt photo in a bordered frame, with loading and failed states. */
-export function ImagePreview({ imageUri, onImageLoad, onImageError }: ImagePreviewProps) {
+export function ImagePreview({
+  imageUri,
+  onImageLoad,
+  onImageError,
+}: ImagePreviewProps) {
   const colors = useThemeColors();
   const [loadState, setLoadState] = useState<LoadState>("loading");
 
@@ -43,19 +47,16 @@ export function ImagePreview({ imageUri, onImageLoad, onImageError }: ImagePrevi
         <View className="absolute inset-0 items-center justify-center gap-3">
           <ActivityIndicator size="large" color={colors.primary} />
           <AppText variant="caption" tone="muted">
-            Loading image...
+            Loading…
           </AppText>
         </View>
       )}
 
       {loadState === "failed" && (
         <View className="absolute inset-0 items-center justify-center px-6">
-          <IconTile icon="image-outline" tone="neutral" />
+          <IconTile icon="image" tone="neutral" />
           <AppText variant="caption" tone="muted" className="mt-3 text-center">
-            Couldn’t show this photo
-          </AppText>
-          <AppText variant="caption" tone="subtle" className="mt-1 text-center">
-            Try taking another one
+            Can’t show photo
           </AppText>
         </View>
       )}

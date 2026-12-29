@@ -37,7 +37,8 @@ export function EditItemsScreen() {
   const [itemModalVisible, setItemModalVisible] = useState(false);
   const [taxModalVisible, setTaxModalVisible] = useState(false);
   const [serviceModalVisible, setServiceModalVisible] = useState(false);
-  const [currentItemForEdit, setCurrentItemForEdit] = useState<ReceiptItem | null>(null);
+  const [currentItemForEdit, setCurrentItemForEdit] =
+    useState<ReceiptItem | null>(null);
   const [initialLoadAttempted, setInitialLoadAttempted] = useState(false);
   const [isProcessingLocally, setIsProcessingLocally] = useState(true);
 
@@ -72,7 +73,7 @@ export function EditItemsScreen() {
 
   const handleSaveItem = (
     itemData: { name: string; price: number; quantity: number },
-    id?: string
+    id?: string,
   ) => {
     if (id) {
       updateItem(id, itemData);
@@ -124,7 +125,7 @@ export function EditItemsScreen() {
   if (isLoading && !processingError) {
     return (
       <View className="flex-1 justify-center">
-        <LoadingState title="Reading your receipt…" message="This takes a few seconds." />
+        <LoadingState title="Reading receipt…" message="A few seconds." />
       </View>
     );
   }
@@ -150,14 +151,18 @@ export function EditItemsScreen() {
             data={items}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <ItemRow item={item} onEdit={openItemModalToEdit} onDelete={handleDeleteItem} />
+              <ItemRow
+                item={item}
+                onEdit={openItemModalToEdit}
+                onDelete={handleDeleteItem}
+              />
             )}
             ItemSeparatorComponent={RowDivider}
             ListEmptyComponent={
               <EmptyState
                 title="No items yet"
-                message="Add items by hand, or scan the receipt again."
-                actionLabel="Add an item"
+                message="Add one by hand."
+                actionLabel="Add item"
                 onAction={openItemModalToAdd}
               />
             }

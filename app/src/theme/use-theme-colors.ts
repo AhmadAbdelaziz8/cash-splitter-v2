@@ -11,7 +11,7 @@ export type ThemeColor = keyof ThemeColors;
 
 /**
  * Hex values for the active scheme, for props that cannot take a className:
- * Ionicons `color`, ActivityIndicator `color`, `placeholderTextColor`.
+ * Icon `color`, ActivityIndicator `color`, `placeholderTextColor`.
  */
 export function useThemeColors(): ThemeColors {
   return COLORS[useColorScheme()];

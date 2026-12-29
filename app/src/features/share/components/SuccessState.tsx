@@ -9,7 +9,11 @@ interface SuccessStateProps {
   onDone: () => void;
 }
 
-export function SuccessState({ shareableLink, onShare, onDone }: SuccessStateProps) {
+export function SuccessState({
+  shareableLink,
+  onShare,
+  onDone,
+}: SuccessStateProps) {
   const { bottom } = useSafeAreaInsets();
 
   return (
@@ -17,18 +21,18 @@ export function SuccessState({ shareableLink, onShare, onDone }: SuccessStatePro
       <View className="flex-1 items-center justify-center">
         <Stamp />
         <AppText variant="title-lg" className="mt-6 text-center">
-          Your link is ready
+          Link ready
         </AppText>
         <AppText tone="muted" className="mt-2 text-center">
-          Send it to everyone at the table. They tap what they had and see what they owe.
+          Friends tap what they had.
         </AppText>
         <View className="mt-8 w-full">
           <LinkCard link={shareableLink} />
         </View>
       </View>
       <View style={{ paddingBottom: bottom + 16 }} className="gap-3">
-        <Button size="lg" icon="share-social-outline" elevated fullWidth onPress={onShare}>
-          Share link
+        <Button size="lg" icon="share" elevated fullWidth onPress={onShare}>
+          Share
         </Button>
         <Button variant="secondary" size="lg" fullWidth onPress={onDone}>
           Done

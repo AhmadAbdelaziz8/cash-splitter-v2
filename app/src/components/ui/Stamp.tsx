@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./icons";
 import { useEffect } from "react";
 import { View } from "react-native";
 import Animated, {
@@ -28,7 +28,7 @@ export function Stamp() {
     <Animated.View style={scaleStyle}>
       <View className="h-[104px] w-[104px] -rotate-6 items-center justify-center rounded-full border-2 border-primary bg-primary-soft">
         <View className="absolute inset-1.5 rounded-full border border-dashed border-primary" />
-        <Ionicons name="checkmark" size={36} color={colors.primary} />
+        <Icon name="check" size={36} color={colors.primary} />
         <AppText variant="overline" tone="primary">
           Ready
         </AppText>

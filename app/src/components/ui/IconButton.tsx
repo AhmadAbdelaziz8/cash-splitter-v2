@@ -1,9 +1,9 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./icons";
 import { View } from "react-native";
 import { cx } from "@/lib/utils/cx";
 import { useThemeColors, type ThemeColor } from "@/theme";
 import { PressableScale, type PressableScaleProps } from "./PressableScale";
-import type { IconName } from "./types";
+import type { IconName } from "./icons";
 
 type IconColor = ThemeColor | "white";
 
@@ -40,7 +40,13 @@ const VARIANTS = {
   },
 } as const satisfies Record<
   string,
-  { rest: string; pressed: string; icon: IconColor; pressedIcon: IconColor; size: string }
+  {
+    rest: string;
+    pressed: string;
+    icon: IconColor;
+    pressedIcon: IconColor;
+    size: string;
+  }
 >;
 
 const SIZES = {
@@ -67,7 +73,8 @@ export function IconButton({
   const colors = useThemeColors();
   const look = VARIANTS[variant];
   const { box, icon: iconSize } = SIZES[size ?? look.size];
-  const resolve = (color: IconColor) => (color === "white" ? "white" : colors[color]);
+  const resolve = (color: IconColor) =>
+    color === "white" ? "white" : colors[color];
 
   return (
     <PressableScale accessibilityRole="button" hitSlop={4} {...props}>
@@ -76,10 +83,10 @@ export function IconButton({
           className={cx(
             "items-center justify-center rounded-full",
             box,
-            pressed ? look.pressed : look.rest
+            pressed ? look.pressed : look.rest,
           )}
         >
-          <Ionicons
+          <Icon
             name={icon}
             size={iconSize}
             color={resolve(pressed ? look.pressedIcon : look.icon)}

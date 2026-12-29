@@ -25,7 +25,7 @@ export function PreviewActions({
       <Button
         variant="secondary"
         size="lg"
-        icon="camera-reverse-outline"
+        icon="flip"
         disabled={isProcessing}
         className="flex-1"
         onPress={onRetake}
@@ -34,7 +34,7 @@ export function PreviewActions({
       </Button>
       <Button
         size="lg"
-        icon="checkmark"
+        icon="check"
         elevated
         loading={isProcessing}
         loadingText="Preparing…"
@@ -42,7 +42,7 @@ export function PreviewActions({
         className="flex-[1.4]"
         onPress={onProceed}
       >
-        Use this photo
+        Use photo
       </Button>
     </View>
   );

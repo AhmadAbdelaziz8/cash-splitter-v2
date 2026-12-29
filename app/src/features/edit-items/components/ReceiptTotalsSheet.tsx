@@ -52,7 +52,7 @@ export function ReceiptTotalsSheet({
       className={cx(
         "rounded-t-xl bg-surface-raised px-6 pt-5",
         // No shadow in dark mode: a hairline edge separates the sheet instead.
-        !shadow && "border-t border-border"
+        !shadow && "border-t border-border",
       )}
     >
       <Perforation />
@@ -65,10 +65,13 @@ export function ReceiptTotalsSheet({
       <TotalRow
         label={serviceLine.label}
         value={serviceLine.amount}
-        edit={{ onPress: onEditService, accessibilityLabel: "Edit service charge" }}
+        edit={{
+          onPress: onEditService,
+          accessibilityLabel: "Edit service charge",
+        }}
       />
       {totalMismatch && (
-        <StatusChip tone="warning" icon="alert-circle" className="mt-2">
+        <StatusChip tone="warning" icon="alert" className="mt-2">
           {`Receipt total ${formatMoney(originalReceiptTotal)}`}
         </StatusChip>
       )}
@@ -79,14 +82,14 @@ export function ReceiptTotalsSheet({
       </View>
       <Button
         size="lg"
-        icon="link-outline"
+        icon="link"
         elevated
         fullWidth
         disabled={!canGetLink}
         className="mt-4"
         onPress={onGetLink}
       >
-        Get share link
+        Get link
       </Button>
     </View>
   );

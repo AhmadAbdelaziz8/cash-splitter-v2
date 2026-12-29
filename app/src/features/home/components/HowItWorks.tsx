@@ -1,34 +1,13 @@
-import { Fragment } from "react";
 import { View } from "react-native";
-import { AppText, Card, RowDivider } from "@/components/ui";
-import { StepRow, type Step } from "@/features/home/components/StepRow";
+import { AppText, Card } from "@/components/ui";
+import { StepTile, type Step } from "@/features/home/components/StepTile";
 
 /** Tile tones run primary, accent, success, then solid for the payoff. */
 const STEPS = [
-  {
-    icon: "camera-outline",
-    tone: "primary",
-    title: "Snap the receipt",
-    description: "Take a photo or pick one from your gallery.",
-  },
-  {
-    icon: "sparkles-outline",
-    tone: "accent",
-    title: "Items appear for you",
-    description: "AI reads every item, price, tax and service charge.",
-  },
-  {
-    icon: "create-outline",
-    tone: "success",
-    title: "Fix anything",
-    description: "Edit, add or remove items before you share.",
-  },
-  {
-    icon: "share-social-outline",
-    tone: "solid",
-    title: "Share one link",
-    description: "Friends tap what they had and see what they owe.",
-  },
+  { icon: "camera", tone: "primary", label: "Snap" },
+  { icon: "sparkle", tone: "accent", label: "AI reads" },
+  { icon: "pencil", tone: "success", label: "Tweak" },
+  { icon: "share", tone: "solid", label: "Share" },
 ] as const satisfies readonly Step[];
 
 export function HowItWorks() {
@@ -37,15 +16,9 @@ export function HowItWorks() {
       <AppText variant="overline" tone="muted" accessibilityRole="header">
         How it works
       </AppText>
-      <AppText variant="callout" tone="muted" className="mt-1">
-        Four quick steps, and nobody does math at the table.
-      </AppText>
-      <Card flush className="mt-4">
+      <Card className="mt-3 flex-row justify-between">
         {STEPS.map((step, index) => (
-          <Fragment key={step.title}>
-            {index > 0 && <RowDivider />}
-            <StepRow step={step} numeral={String(index + 1).padStart(2, "0")} />
-          </Fragment>
+          <StepTile key={step.label} step={step} numeral={index + 1} />
         ))}
       </Card>
     </View>

@@ -1,10 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./icons";
 import { ActivityIndicator, View } from "react-native";
 import { cx } from "@/lib/utils/cx";
 import { useShadow, useThemeColors } from "@/theme";
 import { AppText } from "./AppText";
 import { PressableScale, type PressableScaleProps } from "./PressableScale";
-import type { IconName } from "./types";
+import type { IconName } from "./icons";
 
 const OUTLINE = "border-control border-border-strong";
 
@@ -55,7 +55,7 @@ export interface ButtonProps extends Omit<PressableScaleProps, "children"> {
   children: string;
   variant?: ButtonVariant;
   size?: keyof typeof SIZES;
-  /** Leading Ionicon. */
+  /** Leading icon. */
   icon?: IconName;
   loading?: boolean;
   /** Label shown while loading. */
@@ -98,13 +98,13 @@ export function Button({
           className={cx(
             "flex-row items-center justify-center gap-2 rounded-full px-6",
             height,
-            pressed ? look.pressed : look.rest
+            pressed ? look.pressed : look.rest,
           )}
         >
           {loading ? (
             <ActivityIndicator size="small" color={iconColor} />
           ) : (
-            icon && <Ionicons name={icon} size={20} color={iconColor} />
+            icon && <Icon name={icon} size={20} color={iconColor} />
           )}
           <AppText variant={label} tone={look.text} numberOfLines={1}>
             {loading && loadingText ? loadingText : children}

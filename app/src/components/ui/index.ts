@@ -16,5 +16,5 @@ export { Stamp } from "./Stamp";
 export { StatusChip } from "./StatusChip";
 export { StatusView, type StatusAction } from "./StatusView";
 export type { Tone } from "./tones";
-export type { IconName } from "./types";
+export { Icon, type IconName } from "./icons";
 export { ValueChip } from "./ValueChip";

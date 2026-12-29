@@ -39,9 +39,12 @@ export function LoadingState({ title, message }: LoadingStateProps) {
     if (reduceMotion) return;
     progress.set(
       withRepeat(
-        withTiming(1, { duration: MOTION.loopDurationMs, easing: Easing.inOut(Easing.quad) }),
-        -1
-      )
+        withTiming(1, {
+          duration: MOTION.loopDurationMs,
+          easing: Easing.inOut(Easing.quad),
+        }),
+        -1,
+      ),
     );
     return () => cancelAnimation(progress);
   }, [progress, reduceMotion]);
@@ -56,8 +59,18 @@ export function LoadingState({ title, message }: LoadingStateProps) {
   return (
     <View className="w-full max-w-[560px] self-center px-5">
       <View className="items-center">
-        <IconTile icon="receipt-outline" tone="accent" size="lg" className="overflow-hidden">
-          <Animated.View style={[{ position: "absolute", top: 0, left: 14, right: 14 }, scanStyle]}>
+        <IconTile
+          icon="receipt"
+          tone="accent"
+          size="lg"
+          className="overflow-hidden"
+        >
+          <Animated.View
+            style={[
+              { position: "absolute", top: 0, left: 14, right: 14 },
+              scanStyle,
+            ]}
+          >
             <View className="h-0.5 rounded-full bg-primary" />
           </Animated.View>
         </IconTile>
@@ -68,7 +81,11 @@ export function LoadingState({ title, message }: LoadingStateProps) {
           {message}
         </AppText>
         {reduceMotion && (
-          <ActivityIndicator size="small" color={colors.primary} className="mt-4" />
+          <ActivityIndicator
+            size="small"
+            color={colors.primary}
+            className="mt-4"
+          />
         )}
       </View>
       <Card flush className="mt-8">
@@ -79,7 +96,12 @@ export function LoadingState({ title, message }: LoadingStateProps) {
               <View className="min-h-16 flex-row items-center gap-3 px-4 py-3.5">
                 <View className="h-8 w-8 rounded-xs bg-surface-muted" />
                 <View className="flex-1">
-                  <View className={cx("h-3.5 rounded-xs bg-surface-muted", nameWidth)} />
+                  <View
+                    className={cx(
+                      "h-3.5 rounded-xs bg-surface-muted",
+                      nameWidth,
+                    )}
+                  />
                 </View>
                 <View className="h-3.5 w-12 rounded-xs bg-surface-muted" />
               </View>

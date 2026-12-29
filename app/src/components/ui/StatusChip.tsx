@@ -1,10 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./icons";
 import { View } from "react-native";
 import { cx } from "@/lib/utils/cx";
 import { useThemeColors } from "@/theme";
 import { AppText } from "./AppText";
 import { TONES, type Tone } from "./tones";
-import type { IconName } from "./types";
+import type { IconName } from "./icons";
 
 export interface StatusChipProps {
   children: string;
@@ -13,7 +13,12 @@ export interface StatusChipProps {
   className?: string;
 }
 
-export function StatusChip({ children, tone = "neutral", icon, className }: StatusChipProps) {
+export function StatusChip({
+  children,
+  tone = "neutral",
+  icon,
+  className,
+}: StatusChipProps) {
   const colors = useThemeColors();
   const { surface, icon: iconColor, text } = TONES[tone];
 
@@ -22,10 +27,10 @@ export function StatusChip({ children, tone = "neutral", icon, className }: Stat
       className={cx(
         "flex-row items-center gap-1.5 self-start rounded-full px-3 py-1.5",
         surface,
-        className
+        className,
       )}
     >
-      {icon && <Ionicons name={icon} size={14} color={colors[iconColor]} />}
+      {icon && <Icon name={icon} size={14} color={colors[iconColor]} />}
       <AppText variant="caption" weight="bold" tone={text}>
         {children}
       </AppText>

@@ -1,10 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./icons";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { cx } from "@/lib/utils/cx";
 import { useThemeColors } from "@/theme";
 import { TONES, type Tone } from "./tones";
-import type { IconName } from "./types";
+import type { IconName } from "./icons";
 
 const SIZES = {
   md: { box: "h-11 w-11 rounded-tile", icon: 22 },
@@ -42,10 +42,10 @@ export function IconTile({
         box,
         surface,
         tilt && "-rotate-6",
-        className
+        className,
       )}
     >
-      <Ionicons name={icon} size={iconSize} color={colors[iconColor]} />
+      <Icon name={icon} size={iconSize} color={colors[iconColor]} />
       {children}
     </View>
   );

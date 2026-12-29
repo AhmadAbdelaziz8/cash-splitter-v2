@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
 import { IconTile } from "./IconTile";
-import type { IconName } from "./types";
+import type { IconName } from "./icons";
 
 export interface EmptyStateProps {
   title: string;
@@ -18,7 +18,7 @@ export function EmptyState({
   message,
   actionLabel,
   onAction,
-  icon = "receipt-outline",
+  icon = "receipt",
 }: EmptyStateProps) {
   return (
     <View className="items-center px-5 py-10">
@@ -29,7 +29,7 @@ export function EmptyState({
       <AppText tone="muted" className="mt-2 max-w-[280px] text-center">
         {message}
       </AppText>
-      <Button icon="add" className="mt-6" onPress={onAction}>
+      <Button icon="plus" className="mt-6" onPress={onAction}>
         {actionLabel}
       </Button>
     </View>

@@ -23,17 +23,20 @@ export function CameraBottomControls({
   return (
     <View className="absolute bottom-0 left-0 right-0">
       <CameraScrim />
-      <View style={{ paddingBottom: bottom + 24 }} className="items-center gap-5 px-5">
+      <View
+        style={{ paddingBottom: bottom + 24 }}
+        className="items-center gap-5 px-5"
+      >
         {isCapturing ? (
-          <CameraHintChip label="Capturing photo..." showDot />
+          <CameraHintChip label="Capturing…" showDot />
         ) : (
-          !isCameraReady && <CameraHintChip label="Camera initializing..." />
+          !isCameraReady && <CameraHintChip label="Starting camera…" />
         )}
         <View className="w-full flex-row items-center justify-between">
           <IconButton
             variant="glass"
             size="xl"
-            icon="images-outline"
+            icon="image"
             accessibilityLabel="Pick a photo"
             accessibilityHint="Choose a receipt photo from your gallery"
             disabled={isCapturing}

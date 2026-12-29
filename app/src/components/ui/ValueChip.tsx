@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./icons";
 import { View } from "react-native";
 import { useThemeColors } from "@/theme";
 import { Money } from "./Money";
@@ -12,7 +12,11 @@ export interface ValueChipProps {
 }
 
 /** An editable amount in the totals sheet. */
-export function ValueChip({ value, onPress, accessibilityLabel }: ValueChipProps) {
+export function ValueChip({
+  value,
+  onPress,
+  accessibilityLabel,
+}: ValueChipProps) {
   const colors = useThemeColors();
 
   return (
@@ -24,7 +28,7 @@ export function ValueChip({ value, onPress, accessibilityLabel }: ValueChipProps
     >
       <View className="flex-row items-center gap-1.5 rounded-sm bg-primary-soft px-2.5 py-1.5">
         <Money value={value} size="sm" />
-        <Ionicons name="pencil" size={14} color={colors.primary} />
+        <Icon name="pencil" size={14} color={colors.primary} />
       </View>
     </PressableScale>
   );
